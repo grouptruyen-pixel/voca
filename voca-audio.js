@@ -11,6 +11,13 @@
     if(row.vi!==null&&row.vi!==undefined&&row.vi!=="audio/toeic600/vi/"+row.id+".mp3")continue;
     rows.set(row.id,Object.freeze({...row}));
   }
+  const variantRows=new Map(), digest=/^[a-f0-9]{64}$/;
+  for(const item of(Array.isArray(window.VOCA_STORYBOOK_VOICE)?window.VOCA_STORYBOOK_VOICE:[])){
+    if(!rows.has(item?.id)||+item.id<=10||variantRows.has(item.id)||!digest.test(item.clipSha256||"")||!digest.test(item.guideSha256||""))continue;
+    const expected="audio/toeic600/vi-storybook/"+item.id+"-"+item.clipSha256+".mp3";
+    if(item.vi!==expected||["guideCue","guideAction","guideLocus","guideMeaning"].some(k=>typeof item[k]!=="string"))continue;
+    variantRows.set(item.id,Object.freeze({...item}));
+  }
   const original=new Map();
   const originalTag="original-picture-v1", originalIds=/^00[1-9]$|^010$/;
   const hash=/^[a-f0-9]{64}$/;
@@ -47,6 +54,8 @@
       const same=(item)=>item?.vi&&item.guideCue===memory.cue&&item.guideAction===memory.action&&
         (item.guideMeaning===undefined||item.guideMeaning===memory.meaning)&&
         (item.guideLocus===undefined||item.guideLocus===memory.locus);
+      const variant=variantRows.get(id);
+      if(variant&&same(variant)&&variant.guideLocus===memory.locus&&variant.guideMeaning===memory.meaning)return variant.vi;
       if(same(row))return row.vi;
     }
     return null;

@@ -15,8 +15,21 @@
   const byId = new Map(words.map(w => [w.id, w]));
   const gallery = window.VOCA_GALLERY || [];
   const guides = window.VOCA_GUIDE || [];
-  const illustrated = Array.isArray(window.VOCA_ILLUSTRATED) ? window.VOCA_ILLUSTRATED : [];
-  const recallMemory=(w,fallback)=>(!fallback&&window.VocaAudio?.legacyMemory(w.id,w.locus,w.meaning)) || {
+  const legacyIllustrated = Array.isArray(window.VOCA_ILLUSTRATED) ? window.VOCA_ILLUSTRATED : [];
+  const storybook = new Map();
+  for (const entry of (Array.isArray(window.VOCA_STORYBOOK)?window.VOCA_STORYBOOK:[])) {
+    const w=byId.get(entry?.id), m=entry?.mnemonic, path="assets/storybook/"+entry?.id+".webp";
+    if(!w || +w.id<=10 || storybook.has(w.id) || entry.image!==path ||
+       typeof entry.alt!=="string" || !entry.alt.trim() || entry.alt.length>420 ||
+       !m || m.locus!==w.locus || m.meaning!==w.meaning ||
+       typeof m.cue!=="string" || m.cue.length>300 ||
+       typeof m.action!=="string" || !m.action.trim() || m.action.length>620)continue;
+    const raw=window.VOCA_STORYBOOK_IMAGES?.[w.id];
+    const image=typeof raw==="string"&&/^data:image\/webp;base64,[a-z0-9+/]+=*$/i.test(raw)?raw:path;
+    storybook.set(w.id,{id:w.id,image,alt:entry.alt,mnemonic:m,storybook:true});
+  }
+  const illustrated = legacyIllustrated.map(old=>storybook.has(old.id)?{...old,...storybook.get(old.id)}:old);
+  const recallMemory=(w,fallback)=>storybook.get(w.id)?.mnemonic || (!fallback&&window.VocaAudio?.legacyMemory(w.id,w.locus,w.meaning)) || {
     locus:w.locus,meaning:w.meaning,cue:fallback?.cue??w.cue,action:fallback?.story??w.scene
   };
   const swipeHint = '<p class="swipe-hint muted">Vuốt trái để tới mốc sau, vuốt phải để quay lại.</p>';
@@ -232,7 +245,7 @@
   }
   function learn(w) {
     if (!w) return notFound();
-    const memory=recallMemory(w);
+    const memory=recallMemory(w), picture=storybook.get(w.id);
     const detail = hidden ?
       `<div class="panel word-face recall" data-voca-swipe>${memoryLine(w)}<h3>Ở đây có gì?</h3><p>Tưởng tượng lại hành động. Nói từ tiếng Anh, cách đọc và nghĩa trước khi mở thẻ.</p>
       ${action('reveal',icon('replay')+' Xem đáp án','primary')}</div>` :
@@ -250,6 +263,7 @@
         <div class="word-back panel">
           ${memoryLine(w)}
           <h3>${e(w.method || 'Cách nhớ')}</h3>
+          ${picture?`<figure class="learn-storybook"><img decoding="async" width="640" height="640" src="${e(picture.image)}" alt="${e(picture.alt)}"><figcaption>${link("loci/"+w.id,icon("motion")+" Xem tranh chuyển động","small ghost")}</figcaption></figure>`:""}
            <p>${e(memory.cue)}</p><p>${e(memory.action)}</p>
           ${w.homophone ? `<p><strong>Đồng âm:</strong> ${e(w.homophone)}</p>` : ''}
                      ${guideButtons(w,memory)}
@@ -465,7 +479,7 @@
       </section>` + galleryFooter(page);
   }
   function illustratedDetail(g) {
-    const w=byId.get(g.id), page=Math.ceil(Number(g.id)/10), position=illustrated.indexOf(g);
+    const w=byId.get(g.id), memory=recallMemory(w), page=Math.ceil(Number(g.id)/10), position=illustrated.indexOf(g);
     const prev=illustrated[position-1], next=illustrated[position+1];
     const previous = prev ? link('gallery/'+prev.id,icon('prev')+' Trước') : link(galleryHref(page),icon('prev')+' Danh sách');
     const following = next ? link('gallery/'+next.id,'Tiếp '+icon('next'),'primary') : link(galleryHref(page),'Danh sách '+icon('next'),'primary');
@@ -479,8 +493,8 @@
         <div><p class="eyebrow">Mốc ${w.id} · ${e(w.locus)}</p>
         <h1 lang="en">${e(w.word)}</h1><p><strong>${e(w.meaning)}</strong></p>
         ${w.route ? `<p class="muted">${w.locusSuggested?'Tuyến gợi ý':'Tuyến'}: ${e(w.route)}</p>` : ''}
-        <h3>Cảnh gợi nhớ</h3><p>${e(w.scene)}</p>
-        <p><strong>Mẹo nhớ:</strong> ${e(w.cue)}</p>
+        <h3>Cảnh gợi nhớ</h3><p>${e(memory.action)}</p>
+        <p><strong>Mẹo nhớ:</strong> ${e(memory.cue)}</p>
         <p class="pron">US · ${e(w.ipaUS)}</p>
         <p class="pron">UK · ${e(w.ipaUK)}</p>
         <div class="actions">${englishAudio(w)}${sourceButton(w)}${link('learn/'+w.id,icon('book')+' Xem mẹo nhớ và ví dụ','small')}</div></div>

@@ -669,4 +669,7 @@ details p {line-height:1.8}
 [data-voca-swipe] {touch-action:pan-y pinch-zoom}
 .swipe-hint {display:none}
 @media (pointer:coarse) {.swipe-hint{display:block;text-align:center;font-size:.83rem;margin:8px 0 10px}}
+.learn-storybook {margin:0 0 14px;max-width:460px}
+.learn-storybook img {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.learn-storybook figcaption {margin:6px 0 0}
 .voca-audio {margin-block:4px}

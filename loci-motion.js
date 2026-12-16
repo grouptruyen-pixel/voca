@@ -101,9 +101,18 @@
       const active=new AbortController();run=active;
       changeMode('loading','Đang mở tranh động.');
       try{
-        const motion=await window.VocaNative.load(current);
+        const storybook=Boolean(pics.get(current)?.storybook);
+        const poster=stage.querySelector('.loci-poster');
+        if(storybook&&typeof poster?.decode==='function'){
+          // Prioritize the actual study still over the larger moving rig on cold connections.
+          // A Safari/older-driver decode failure must still allow the motion path to recover.
+          await poster.decode().catch(()=>{});
+          if(active.signal.aborted||!stage.isConnected)return;
+          if(manualPaused||document.hidden){run=null;sync();return;}
+        }
+        const motion=await window.VocaNative.load(current,storybook);
         if(active.signal.aborted||!stage.isConnected)return;
-        const prepared=await window.VocaNative.prepare(stage,current,motion,active.signal);
+        const prepared=await window.VocaNative.prepare(stage,current,motion,active.signal,storybook);
         if(active.signal.aborted||!stage.isConnected){prepared.forEach(a=>a.cancel());return;}
         actions=prepared;run=null;
         if(!actions.length)throw Error('No native movement');
@@ -152,16 +161,25 @@
         <nav id="lociPagination" class="split pagination" aria-label="Phân trang LOCI"></nav></section>`;
       results();
     }
-    function pictureEdition(w) {
-      return window.VocaAudio?.originalEdition?.(w.id,w.locus,w.meaning);
+    function displayedMemory(w,p) {
+      const first=window.VocaAudio?.originalEdition?.(w.id,w.locus,w.meaning);
+      if(first) return {memory:first.memory,cue:first.reading,hook:first.memory.cue,soundNote:first.soundNote,first:true};
+      const memory=memoryFor(w,p), art=pics.get(w.id);
+      if (!art?.storybook) return {memory,cue:p.cue?.trim(),hook:''};
+      // Art cues may be semantic (notably word roots). Never relabel them as phonetics.
+      const named={'258':'phi — chỉ gợi âm /fiː/, không đọc theo thanh điệu tiếng Việt',
+        '363':'mít — gợi âm /miːt/, giữ âm /t/ cuối'};
+      const written=typeof memory.pronunciationCue==='string'?memory.pronunciationCue.trim():'';
+      const cue=written||named[w.id]||p.cue?.trim();
+      return {memory,cue,hook:memory.cue?.trim()||''};
     }
     function detailHead(w) {
-      const edition=pictureEdition(w);
-      const cue = row && (edition?.reading ?? memoryFor(w,row).cue);
+      const shown = !remembered&&row ? displayedMemory(w,row) : null;
+      const cue = shown?.cue || '';
       return `<div class="page-head"><div class="loci-breadcrumb">
         ${link(pageRoute(pageOf(w.id)),icon('prev')+' Danh sách','small ghost')}
         <span class="eyebrow">LOCI động · Mốc ${w.id}</span>
-        ${!remembered && cue ? `<p class="loci-topcue"><strong lang="en">${e(w.word)}</strong> · ${edition?'Gợi âm gần đúng':'Gợi âm'}: ${e(cue.slice(0,85))}${cue.length>85?'…':''}</p>` : ''}</div>
+        ${cue ? `<p class="loci-topcue"><strong lang="en">${e(w.word)}</strong> · ${shown?.first?'Gợi âm gần đúng':'Gợi âm'}: ${e(cue.slice(0,85))}${cue.length>85?'…':''}</p>` : ''}</div>
         <div class="actions">${remembered?'':button('recall',icon('replay')+' Tự nhớ','small')}</div></div>`;
     }
     function detailNav(w) {
@@ -174,10 +192,9 @@
     function detail() {
       const w=word, p=row;
       if(!w)return;
-      const edition=pictureEdition(w);
-      const visibleMemory=p?(edition?.memory ?? memoryFor(w,p)):null;
+      const shown=p?displayedMemory(w,p):null;
       stopSound();stop();
-      setLociMemory(w.id,!remembered?visibleMemory:null);
+      setLociMemory(w.id,!remembered?shown?.memory??null:null);
       if (remembered) {
         app.innerHTML=`<section class="loci-detail">${detailHead(w)}
          <section class="panel loci-recall" data-voca-swipe>
@@ -192,15 +209,15 @@
         return;
       }
       const pic=pics.get(w.id);
-      const memory=visibleMemory, cue=(edition?.reading ?? memory.cue)?.trim();
-      const soundNote=edition?.soundNote ?? p.soundNote;
+      const {memory,cue,hook,first}=shown;
+      const soundNote=shown.soundNote??p.soundNote;
       app.innerHTML=`<section class="loci-detail">${detailHead(w)}
         <div class="loci-layout" data-voca-swipe>
           <figure class="loci-figure panel">
             <div class="loci-stage" id="lociStage" data-state="idle" data-word="${w.id}" role="img" aria-label="${e(pic?.alt||'Tranh của mốc LOCI')}">
-              <img class="loci-poster" decoding="async" width="640" height="640" src="${e(pic?.image)}" alt="" draggable="false">
+              <img class="loci-poster" decoding="async" fetchpriority="high" width="640" height="640" src="${e(pic?.image)}" alt="" draggable="false">
             </div>
-            <figcaption>Chuyển động trực tiếp trên tranh gốc của mốc.</figcaption>
+            <figcaption>${pic?.storybook?"Chuyển động trực tiếp trên tranh mới của mốc.":"Chuyển động trực tiếp trên tranh gốc của mốc."}</figcaption>
             <div class="loci-controls actions">
               ${button('native-toggle',media.matches?'Tiếp tục':'Dừng','primary small','aria-controls="lociStage" aria-label="'+(media.matches?'Tiếp tục':'Dừng')+' chuyển động"')}
               <p class="loci-status loci-motion-status" id="lociStatus" role="status" aria-live="polite"></p>
@@ -217,8 +234,8 @@
             </div>
             <ol class="loci-recipe">
               <li class="loci-step"><strong>Đặt ở đâu?</strong><p>${e(w.locus)}${w.route?' · '+e(w.route):''}</p></li>
-               ${edition?`<li class="loci-step"><strong>Móc nhớ trong tranh gốc</strong><p>${e(memory.cue)}</p></li>`:''}
-              <li class="loci-step"><strong>Điều gì xảy ra?</strong><p>${e(memory.action)}</p></li>
+              <li class="loci-step"><strong>Điều gì xảy ra?</strong><p>${e(memory.action)}</p>
+               ${hook?`<p class="loci-mnemonic"><strong>${first?'Móc nhớ trong tranh gốc:':'Móc nhớ:'}</strong> ${e(hook)}</p>`:''}</li>
               <li class="loci-step"><strong>Nối với nghĩa</strong><p><b>${e(w.meaning)}</b> · Nhìn mốc, tự gọi lại từ và nghĩa. Khi luyện phát âm, đối chiếu IPA và audio.</p></li>
             </ol>
             ${guideButtons(w,memory)}

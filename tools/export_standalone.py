@@ -15,10 +15,10 @@ SCRIPTS = {
     "data/toeic600.js", "data/original-gallery.js", "data/original-guide.js",
     "data/illustrated-gallery.js", "voca-core.js", "app.js",
     "data/loci-index.js", "loci-native.js", "loci-motion.js",
-    "data/audio-index.js", "data/original-loci-edition.js", "voca-audio.js", "voca-swipe.js",
+    "data/storybook-index.js", "data/audio-index.js", "data/original-loci-edition.js", "data/storybook-voice.js", "voca-audio.js", "voca-swipe.js",
 }
 SCRIPT_RE = re.compile(r"""<script\b[^>]*?\bsrc=(["'])(?:\./)?([^"']+)\1[^>]*>\s*</script>""", re.I)
-STYLE_RE = re.compile(r"""<link\b[^>]*?\bhref=(["'])(?:\./)?styles\.css\1[^>]*>""", re.I)
+STYLE_RE = re.compile(r"""<link\b[^>]*?\bhref=(["'])(?:\./)?styles\.css(?:\?v=([a-f0-9]{16}))?\1[^>]*>""", re.I)
 FONT_RE = re.compile(r"""url\(\s*(['"]?)(?:\./)?(assets/fonts/[A-Za-z0-9_.-]+\.woff2)\1\s*\)""")
 PICTURE_RE = re.compile(r"""(?:\./)?assets/original/\d{3}(?:-thumb)?\.webp""")
 
@@ -64,6 +64,31 @@ def index_rows(file: str, variable: str):
     return rows
 
 
+def storybook_inline() -> str:
+    inputs=index_rows("data/storybook-index.js","VOCA_STORYBOOK")
+    pictures={}
+    arts={}
+    chunks={}
+    for item in inputs:
+        id=item["id"]
+        if not 11<=int(id)<=600 or id in arts or item.get("image")!="assets/storybook/"+id+".webp":
+            raise ValueError("Unsafe duplicate or unknown storybook poster")
+        pictures[id]=inline(item["image"],"image/webp")
+        arts[id]=read(f"assets/storybook-motion/{id}.svg")
+        key=f"{((int(id)-1)//20)*20+1:03d}"
+        if key not in chunks:
+            prefix='(window.VOCA_STORYBOOK_ROWS||=Object.create(null))["'+key+'"]='
+            body=read(f"data/storybook-motion/{key}.js").strip()
+            if not body.startswith(prefix) or not body.endswith(";"):
+                raise ValueError("Unexpected storybook motion scope "+key)
+            chunks[key]=json.loads(body[len(prefix):-1])
+        if chunks[key].get(id,{}).get("id")!=id:
+            raise ValueError("Missing storybook motion "+id)
+    return "".join("window."+key+"="+json.dumps(value,ensure_ascii=False,separators=(",",":"))+";\n" for key,value in (
+        ("VOCA_STORYBOOK",inputs),("VOCA_STORYBOOK_IMAGES",pictures),("VOCA_STORYBOOK_ART",arts),("VOCA_STORYBOOK_ROWS",chunks)
+    ))
+
+
 def audio_inline() -> str:
     inputs=index_rows("data/audio-index.js","VOCA_AUDIO"); audio={}
     for row in inputs:
@@ -73,8 +98,22 @@ def audio_inline() -> str:
         vi=row.get("vi")
         if vi is not None and vi!=f"audio/toeic600/vi/{id}.mp3":
             raise ValueError("Unexpected Vietnamese clip path")
+        if "storybook" in row:
+            raise ValueError("Legacy voices must stay in their own namespace")
         for clip in filter(None,(row["en"],vi)):
             if clip not in audio:audio[clip]=inline(clip,"audio/mpeg")
+    story=index_rows("data/storybook-voice.js","VOCA_STORYBOOK_VOICE")
+    lessons={x["id"]:x["mnemonic"] for x in index_rows("data/storybook-index.js","VOCA_STORYBOOK")}
+    for row in story:
+        id=row["id"]; digest=row.get("clipSha256",""); clip=row.get("vi")
+        m=lessons.get(id)
+        if (not m or not re.fullmatch(r"[a-f0-9]{64}",digest) or
+            clip!=f"audio/toeic600/vi-storybook/{id}-{digest}.mp3" or clip in audio or
+            hashlib.sha256((ROOT/clip).read_bytes()).hexdigest()!=digest or
+            any(row.get("guide"+k.title())!=m[k] for k in ("cue","action","locus","meaning")) or
+            row.get("guideSha256")!=hashlib.sha256(json.dumps(m,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf8")).hexdigest()):
+            raise ValueError("Unexpected storybook narration asset or learning recipe")
+        audio[clip]=inline(clip,"audio/mpeg")
     original=index_rows("data/original-loci-edition.js","VOCA_ORIGINAL_EDITION")
     canon={row["id"]:row for row in json.loads(read("data/toeic600.json"))[:10]}
     if [r["id"] for r in original]!=list(canon):
@@ -105,16 +144,22 @@ def build() -> str:
     for license_file in notices:
         license_text = license_file.read_text(encoding="utf-8-sig").replace("*/", "* /")
         css += f"\n/* {license_file.name}\n{license_text}\n*/\n"
-    html, linked = STYLE_RE.subn(lambda _: "<style>\n" + css + "\n</style>", html)
+    def bundled_style(link):
+        revision=link[2]
+        if revision and hashlib.sha256((ROOT/"styles.css").read_bytes()).hexdigest()[:16]!=revision:
+            raise ValueError("Stale local stylesheet revision")
+        return "<style>\n" + css + "\n</style>"
+    html, linked = STYLE_RE.subn(bundled_style, html)
     if linked != 1:
         raise ValueError("Expected one local stylesheet")
-    def script_path(url):
-        name, query, rev=url.partition("?")
-        if query and (name not in SCRIPTS or not re.fullmatch(r"v=[a-f0-9]{16}",rev) or
-                      hashlib.sha256((ROOT/name).read_bytes()).hexdigest()[:16]!=rev[2:]):
-            raise ValueError("Unsupported or stale local script: "+url)
-        return name
-    scripts = [script_path(m[2]) for m in SCRIPT_RE.finditer(html)]
+    def known_script(url):
+        if "?" not in url:return url
+        path,sep,revision=url.partition("?")
+        if not re.fullmatch(r"v=[a-f0-9]{16}", revision):raise ValueError("Unexpected local script revision")
+        if path not in SCRIPTS or hashlib.sha256((ROOT/path).read_bytes()).hexdigest()[:16]!=revision[2:]:
+            raise ValueError("Stale local script revision: "+path)
+        return path
+    scripts = [known_script(m[2]) for m in SCRIPT_RE.finditer(html)]
     if set(scripts) != SCRIPTS or len(scripts) != len(SCRIPTS):
         raise ValueError(f"Enable inlining only for known local scripts: {scripts}")
     # Linked scripts defer until parsing; place their inline equivalents after the markup.
@@ -153,6 +198,8 @@ for (const picture of window.VOCA_GALLERY) {
             body += "window.VOCA_LOCI_PACK=" + json.dumps(chapters, ensure_ascii=False, separators=(",", ":")) + ";"
             body += "\nwindow.VOCA_NATIVE_ROWS=" + json.dumps(motion, ensure_ascii=False, separators=(",", ":")) + ";"
             body += "\nwindow.VOCA_NATIVE_ART=" + json.dumps(art, ensure_ascii=False, separators=(",", ":")) + ";"
+        elif rel == "data/storybook-index.js":
+            body=storybook_inline()
         elif rel == "data/audio-index.js":
             body=audio_inline()
         else:
