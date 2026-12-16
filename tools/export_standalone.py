@@ -6,12 +6,13 @@ import argparse
 import base64
 import json
 import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = {
     "data/toeic600.js", "data/original-gallery.js", "data/original-guide.js",
-    "voca-core.js", "app.js",
+    "data/illustrated-gallery.js", "voca-core.js", "app.js",
 }
 SCRIPT_RE = re.compile(r"""<script\b[^>]*?\bsrc=(["'])(?:\./)?([^"']+)\1[^>]*>\s*</script>""", re.I)
 STYLE_RE = re.compile(r"""<link\b[^>]*?\bhref=(["'])(?:\./)?styles\.css\1[^>]*>""", re.I)
@@ -31,6 +32,7 @@ def inline(rel: str, mime: str) -> str:
 
 
 def validate() -> None:
+    runpy.run_path(str(ROOT / "tools/check-gallery.py"))["check"]()
     words = json.loads(read("data/toeic600.json"))
     if [str(x["id"]).zfill(3) for x in words] != [f"{i:03}" for i in range(1, 601)]:
         raise ValueError("Expected 600 ordered course IDs, including repeated word forms.")
@@ -90,6 +92,11 @@ for (const picture of window.VOCA_GALLERY) {
         }
     }
 }'''
+        elif rel == "data/illustrated-gallery.js":
+            rows = json.loads(read("data/illustrated-gallery.json"))
+            for row in rows:
+                row["image"] = inline(row["image"], "image/svg+xml")
+            body = "window.VOCA_ILLUSTRATED = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";"
         else:
             body = read(rel)
         code.append(re.sub(r"</script", lambda _: r"<\/script", body, flags=re.I))
@@ -101,6 +108,8 @@ for (const picture of window.VOCA_GALLERY) {
         raise ValueError("Check font URLs")
     if html.count("data:image/webp;base64,") != 10 or PICTURE_RE.search(html):
         raise ValueError("Check picture references")
+    if html.count("data:image/svg+xml;base64,") != 90 or "assets/illustrated/" in html:
+        raise ValueError("Check supplemental picture references")
     return html
 
 
@@ -114,4 +123,4 @@ if __name__ == "__main__":
             parser.error("Choose a new .html filename, not the source entrypoint.")
         with args.output.open("xb") as target:
             target.write(result)
-    print(f"OK: 600 study cards, 10 original illustrations, {len(result):,} bytes")
+    print(f"OK: 600 study cards, 100 illustrations (10 originals + 90 supplemental), {len(result):,} bytes")

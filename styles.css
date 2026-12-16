@@ -473,3 +473,17 @@ details p {line-height:1.8}
 @media (forced-colors:active) {
   .nav .active,.btn.saved,.choice.correct {outline:2px solid SelectedItem; outline-offset:-3px}
 }
+
+/* Gallery pages: thumb grid stays identical to RC3; small-screen controls wrap safely. */
+.gallery-pager {display:flex; align-items:end; justify-content:space-between; gap:10px; margin:0 0 14px; padding:12px 14px;}
+.gallery-pager > div:first-child {min-width:0;}
+.gallery-pager select {display:block; min-width:0; width:100%; margin-top:4px; padding-inline:10px 28px;}
+.gallery-pager .actions {gap:6px; flex-wrap:nowrap;}
+.gallery-pager .icon-btn {width:44px; min-width:44px; height:44px;}
+.gallery-footer {margin:-10px 0 24px;}
+.gallery-detail .pron,.gallery-detail .actions {margin-top:10px;}
+@media (max-width:340px) {
+  .gallery-pager {padding-inline:8px;}
+  .gallery-pager select {font-size:.76rem; padding-inline:6px 20px;}
+}
+@media print { .gallery-pager {display:none!important;} }

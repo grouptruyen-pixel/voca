@@ -15,6 +15,10 @@
   const byId = new Map(words.map(w => [w.id, w]));
   const gallery = window.VOCA_GALLERY || [];
   const guides = window.VOCA_GUIDE || [];
+  const illustrated = Array.isArray(window.VOCA_ILLUSTRATED) ? window.VOCA_ILLUSTRATED : [];
+  const newById = new Map(illustrated.map(entry => [entry.id,entry]));
+  const galleryPageCount = 1 + Math.ceil(illustrated.length/10);
+  const galleryHref = page => page === 1 ? 'gallery' : 'gallery/page/' + two(page);
   const files = { pdf: 'assets/original/10-tu-dau.pdf', zip:'assets/original/10-tranh.zip', ...window.VOCA_FILES };
   const icon = id => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const action = (id, label, cls = '', attrs = '') =>
@@ -223,7 +227,8 @@
             ${action('stop-sound','Dừng nghe','small ghost')}
           </div>
           <blockquote><span lang="en">${e(w.example)}</span><small>${e(w.exampleVi)}</small></blockquote>
-          ${gallery.some(x => x.id === w.id) ? link('gallery/'+w.id,icon('gallery')+' Xem tranh gốc · bản 1','small') : ''}
+          ${gallery.some(x => x.id === w.id) ? link('gallery/'+w.id,icon('gallery')+' Xem tranh gốc · bản 1','small') :
+            newById.has(w.id) ? link('gallery/'+w.id,icon('gallery')+' Xem tranh minh họa','small') : ''}
         </div></div>`;
     return `<section class="learn"><div class="page-head">${link('words',icon('prev')+' Danh sách','small ghost')}
        ${hidden ? '<span class="badge">Đang tự nhớ</span>' : action('recall',icon('replay')+' Tự nhớ · Ẩn đáp án','small')}</div>
@@ -381,15 +386,84 @@
             ${sourceButton(g)}
           </details></div></section>${pageNav('gallery',g,gallery,'gallery','Bộ tranh')}`;
     }
-    return head('Thư viện tranh','Tuyến tranh gốc · 10 mốc đầu tiên, từ cổng đến cửa sổ.',downloads) + notice +
+    return head('Thư viện tranh','Tuyến tranh gốc · 10 mốc đầu tiên, từ cổng đến cửa sổ.',downloads) + galleryPager(1) + notice +
       `<section class="gallery-grid">${gallery.map(g=>`<a class="gallery-card" href="#gallery/${g.id}">
         <img loading="lazy" src="${e(g.thumb)}" alt="${e(g.alt)}" width="${g.width}" height="${g.height}">
         <div><h3 lang="en">${e(g.word)}</h3><p>${g.id} · ${e(g.locus)}</p></div>
-      </a>`).join('')}</section><section class="panel"><h2>Hướng dẫn trong bản gốc</h2>
+      </a>`).join('')}</section>${galleryFooter(1)}<section class="panel"><h2>Hướng dẫn trong bản gốc</h2>
        ${guides.map(g=>`<details><summary>${e(g.title)}</summary>
         <p>${e(g.text).replace(/\n/g,'<br>')}</p>
         ${(g.references || []).filter(ref => /^https:\/\//.test(ref)).map((ref,i) => `<a href="${e(ref)}" class="btn small" target="_blank" rel="noopener noreferrer">Nguồn ${i+1} ${icon('external')}</a>`).join('')}
         </details>`).join('')}</section>`;
+  }
+
+  function galleryPager(page) {
+    if (galleryPageCount === 1) return '';
+    return `<nav class="gallery-pager panel" aria-label="Chọn trang tranh">
+      <div><p class="eyebrow">${gallery.length+illustrated.length} tranh · ${galleryPageCount} trang</p>
+      <label for="galleryPage" class="sr-only">Số trang tranh</label>
+      <select id="galleryPage">
+        ${Array.from({length:galleryPageCount},(_,i) => `<option value="${i+1}" ${i+1===page?'selected':''}>${two(i+1)} · ${String(i*10+1).padStart(3,'0')}–${String(i===0?10:Math.min(gallery.length+illustrated.length,(i+1)*10)).padStart(3,'0')}${i===0?' · gốc':''}</option>`).join('')}
+      </select></div>
+      <div class="actions">
+        ${page>1 ? link(galleryHref(page-1),icon('prev')+'<span class="sr-only">Trang trước</span>','icon-btn') : action('gallery-noop',icon('prev')+'<span class="sr-only">Trang trước</span>','icon-btn','disabled')}
+        ${page<galleryPageCount ? link(galleryHref(page+1),icon('next')+'<span class="sr-only">Trang sau</span>','icon-btn') : action('gallery-noop',icon('next')+'<span class="sr-only">Trang sau</span>','icon-btn','disabled')}
+      </div></nav>`;
+  }
+  function galleryFooter(page) {
+    if (galleryPageCount === 1) return '';
+    return `<div class="split pagination gallery-footer">
+      ${page>1 ? link(galleryHref(page-1),icon('prev')+' Trang trước','small') : '<span></span>'}
+      <span class="muted">Trang ${page} / ${galleryPageCount}</span>
+      ${page<galleryPageCount ? link(galleryHref(page+1),'Trang sau '+icon('next'),'small primary') : link('gallery','Về trang 1 '+icon('next'),'small primary')}
+      </div>`;
+  }
+  function illustratedGallery(page) {
+    const start=(page-2)*10;
+    const items=illustrated.slice(start,start+10);
+    const first=items[0].id,end=items.at(-1).id;
+    return head('Thư viện tranh',`Tuyến minh họa mới · Mốc ${first}–${end}`,
+      link('gallery',icon('prev')+' Xem 10 tranh gốc','small')) +
+      galleryPager(page) +
+      `<p class="notice">Tranh bổ sung theo cảnh ghi nhớ trong thẻ học đã chỉnh. Tệp PDF và ZIP gốc chỉ gồm mốc 001–010.</p>
+      <section class="gallery-grid" aria-label="Tranh minh họa mới, mốc ${first} đến ${end}">
+        ${items.map(g=>{
+          const w=byId.get(g.id);
+          return `<a class="gallery-card" href="#gallery/${g.id}" data-gallery-id="${g.id}">
+            <img loading="lazy" decoding="async" src="${e(g.image)}" alt="${e(g.alt)}" width="640" height="640">
+            <div><h3 lang="en">${e(w.word)}</h3><p>${g.id} · ${e(w.locus)}</p></div>
+          </a>`;
+        }).join('')}
+      </section>` + galleryFooter(page);
+  }
+  function illustratedDetail(g) {
+    const w=byId.get(g.id), page=Math.ceil(Number(g.id)/10), position=illustrated.indexOf(g);
+    const prev=illustrated[position-1], next=illustrated[position+1];
+    const previous = prev ? link('gallery/'+prev.id,icon('prev')+' Trước') : link(galleryHref(page),icon('prev')+' Danh sách');
+    const following = next ? link('gallery/'+next.id,'Tiếp '+icon('next'),'primary') : link(galleryHref(page),'Danh sách '+icon('next'),'primary');
+    return `<div class="split pagination">
+      ${link(galleryHref(page),icon('prev')+' Trang '+two(page),'small ghost')}
+      ${link('learn/'+w.id,'Mở thẻ học '+icon('next'),'small primary')}
+      </div><p class="notice">Tranh minh họa mới · Mốc ${w.id}. Mẹo gợi âm không thay thế phiên âm và audio từ điển.</p>
+      <section class="gallery-detail panel">
+        <img decoding="async" src="${e(g.image)}" alt="${e(g.alt)}" width="640" height="640">
+        <div><p class="eyebrow">Mốc ${w.id} · ${e(w.locus)}</p>
+        <h1 lang="en">${e(w.word)}</h1><p><strong>${e(w.meaning)}</strong></p>
+        ${w.route ? `<p class="muted">${w.locusSuggested?'Tuyến gợi ý':'Tuyến'}: ${e(w.route)}</p>` : ''}
+        <h3>Cảnh gợi nhớ</h3><p>${e(w.scene)}</p>
+        <p><strong>Mẹo nhớ:</strong> ${e(w.cue)}</p>
+        <p class="pron">US · ${e(w.ipaUS)}</p>
+        <p class="pron">UK · ${e(w.ipaUK)}</p>
+        <div class="actions">${sourceButton(w)}${link('learn/'+w.id,icon('book')+' Xem mẹo nhớ và ví dụ','small')}</div></div>
+      </section>
+      <div class="split pagination">${previous}<span class="muted">Mốc ${w.id}</span>${following}</div>`;
+  }
+  function galleryScreen() {
+    if (sub.startsWith('page/')) {
+      const page = Number(sub.split('/')[1]);
+      return page === 1 ? originalGallery('') : illustratedGallery(page);
+    }
+    return newById.has(sub) ? illustratedDetail(newById.get(sub)) : originalGallery(sub);
   }
 
   function paint(focus) {
@@ -401,7 +475,7 @@
       case 'learn': app.innerHTML = learn(byId.get(sub)); break;
       case 'review': app.innerHTML = reviewScreen(); break;
       case 'quiz': app.innerHTML = quizScreen(); if ($('#quizSetup')) updateQuizLimit(); break;
-      case 'gallery': app.innerHTML = originalGallery(sub); break;
+      case 'gallery': app.innerHTML = galleryScreen(); break;
       case 'toeic3000':
         app.innerHTML = `<section class="focus-panel panel"><span class="badge">Chưa có dữ liệu</span>
         <h1>TOEIC 3000</h1><p>Khóa học này chưa có danh sách từ. Bạn có thể học và ôn 600 mốc trong TOEIC 600.</p>
@@ -413,10 +487,13 @@
   function route(event) {
     const previous = view;
     const [part, value='', ...rest] = (location.hash.slice(1) || 'home').split('/');
-    const supported = !rest.length && (!value || (part==='words' && value==='saved') ||
-      (['learn','gallery'].includes(part) && byId.has(value)));
+    const isGalleryPage = part==='gallery' && value==='page' && rest.length===1 &&
+      /^\d{1,2}$/.test(rest[0]) && Number(rest[0])>=1 && Number(rest[0])<=galleryPageCount;
+    const supported = isGalleryPage || (!rest.length && (!value || (part==='words' && value==='saved') ||
+      (part==='learn' && byId.has(value)) ||
+      (part==='gallery' && (gallery.some(g=>g.id===value) || newById.has(value)))));
     view = supported ? part : 'invalid';
-    sub = value;
+    sub = isGalleryPage ? value + '/' + rest[0] : value;
     refresh();
     if (view !== 'learn' || previous !== 'learn') hidden = false;
     if (view !== 'review') review = null;
@@ -449,6 +526,10 @@
         history.replaceState(null,'',sub ? '#words/saved' : '#words');
       }
       updateFilters();
+    }
+    if (event.target.id === 'galleryPage') {
+      const page = Number(event.target.value);
+      if (Number.isInteger(page) && page>=1 && page<=galleryPageCount) location.hash = '#' + galleryHref(page);
     }
     if (event.target.closest('#quizSetup')) updateQuizLimit();
   });
