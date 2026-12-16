@@ -61,3 +61,12 @@ Mở một mốc ở `#loci/NNN` để xem các chi tiết trong chính tranh g�
 Trang đọc từng khối dữ liệu thời gian và đúng một cảnh SVG khi mở mốc. 590 cảnh SVG giữ phần nét/màu/lớp từ nguồn gốc; 10 cảnh raster dùng lại pixel gốc và chỉ khôi phục vùng bị lộ sau khi tách chi tiết. Files nguồn trong `assets/original/` và `assets/illustrated/` không bị thay thế.
 
 Kiểm tra bản dựng bằng `python tools/check-native.py`. Để xem ứng dụng nhiều tệp, chạy một máy chủ tĩnh trên HTTP; nếu cần mở trực tiếp bằng file, xuất một tệp bằng `python tools/export_standalone.py Voca-LOCI.html`.
+
+
+### Vuốt và MP3 offline
+
+Vuốt trái/phải trên thẻ học, cảnh LOCI đang mở hoặc tranh để sang mốc kế bên. Vuốt dọc vẫn cuộn bình thường; không tự vượt đầu/cuối bộ từ. Nút trước/sau giữ nguyên. **Tự nhớ** không lộ đáp án qua lần vuốt.
+
+**Nghe từ tiếng Anh** mở tệp MP3 Anh–Mỹ; **Nghe cách nhớ** mở phần hướng dẫn tiếng Việt đúng với mốc hiện tại. Hai tệp này là giọng máy được tổng hợp ngoại tuyến, không phải bản thu từ điển. Không tự phát hoặc tải chúng khi chỉ lật thẻ, và chúng dừng khi rời mốc. Xem [ghi công phiên bản giọng máy](audio/CREDITS.md).
+
+Bảng `data/mnemonics.json` đối chiếu đủ 600 ID với chính nội dung LOCI đã công bố, cách nhớ và hai đường dẫn audio. Tiến độ người học vẫn lưu trên thiết bị như trước. Không có tranh vẽ mới trong bản này.

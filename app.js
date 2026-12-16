@@ -16,6 +16,10 @@
   const gallery = window.VOCA_GALLERY || [];
   const guides = window.VOCA_GUIDE || [];
   const illustrated = Array.isArray(window.VOCA_ILLUSTRATED) ? window.VOCA_ILLUSTRATED : [];
+  const recallMemory=(w,fallback)=>(!fallback&&window.VocaAudio?.legacyMemory(w.id,w.locus,w.meaning)) || {
+    locus:w.locus,meaning:w.meaning,cue:fallback?.cue??w.cue,action:fallback?.story??w.scene
+  };
+  const swipeHint = '<p class="swipe-hint muted">Vuốt trái để tới mốc sau, vuốt phải để quay lại.</p>';
   const newById = new Map(illustrated.map(entry => [entry.id,entry]));
   const galleryPageCount = 1 + Math.ceil(illustrated.length/10);
   const galleryHref = page => page === 1 ? 'gallery' : 'gallery/page/' + two(page);
@@ -34,7 +38,7 @@
   let quizSettings = {group:'', count:10, direction:'en'};
   const perPage = 20;
   const synth = window.speechSynthesis;
-  let utterance = null;
+  let utterance = null, visibleLociMemory=null;
 
   function notify(message) {
     const t = $('#toast');
@@ -46,16 +50,17 @@
   }
   function stopSound() {
     if (utterance) { utterance = null; synth?.cancel(); }
+    window.VocaAudio?.stop();
   }
-  function speak(w, guide = false) {
+  function speak(w, guide = false, memory = recallMemory(w)) {
     stopSound();
     if (!synth || !window.SpeechSynthesisUtterance) return notify('Thiết bị chưa hỗ trợ giọng máy. Hãy dùng liên kết từ điển.');
     const voices = synth.getVoices();
     const code = guide ? 'vi' : 'en';
-    const matching = voices.filter(v => v.lang.toLowerCase().split(/[-_]/)[0] === code);
+    const matching = voices.filter(v => v.localService===true && v.lang.toLowerCase().split(/[-_]/)[0] === code);
     const voice = matching.find(v => v.lang.toLowerCase() === (guide ? 'vi-vn' : 'en-us')) || matching[0];
-    if (!voice) return notify(guide ? 'Chưa có giọng tiếng Việt trên thiết bị.' : 'Chưa có giọng tiếng Anh. Hãy nghe từ điển.');
-    const text = guide ? [w.locus, w.scene, 'Nghĩa cần nhớ: ' + w.meaning].filter(Boolean).join('. ') : (w.speech || w.word);
+    if (!voice) return notify(guide ? 'Chưa có giọng tiếng Việt ngoại tuyến trên thiết bị.' : 'Chưa có giọng tiếng Anh. Hãy nghe từ điển.');
+    const text = guide ? [memory.locus, memory.cue, memory.action, 'Nghĩa cần nhớ: '+memory.meaning].filter(Boolean).join('. ') : (w.speech || w.word);
     const msg = new SpeechSynthesisUtterance(text);
     msg.lang = voice.lang;
     msg.voice = voice;
@@ -194,19 +199,44 @@
       return `<a class="btn small" href="${e(href)}" target="_blank" rel="noopener noreferrer">${icon('external')}${e(label)}${accent} · ${source.hostname.includes('oxford')?'Oxford':'Cambridge'}</a>`;
     }).join('')}</div></details>`;
   }
+  function englishAudio(w) {
+    return window.VocaAudio?.file(w.id,"en") ?
+      action("listen-local",icon("sound")+" Nghe từ tiếng Anh · MP3","small",`data-id="${w.id}" data-lang="en"`) :
+      action("speak",icon("sound")+" Nghe từ tiếng Anh · giọng máy","small",`data-id="${w.id}"`);
+  }
+  function guideButtons(w, memory=recallMemory(w)) {
+    const saved=window.VocaAudio?.file(w.id,"vi",memory);
+    return `<div class="actions voca-audio"><button type="button" class="btn small" data-action="${saved?'listen-local':'guide'}" data-lang="vi" data-id="${w.id}">${icon("sound")} Nghe cách nhớ · ${saved?'MP3':'giọng máy'}</button>${action("stop-sound","Dừng nghe","small ghost")}</div>`;
+  }
+  function playbackMemory(w) {
+    if(view==="loci")return visibleLociMemory?.id===w.id?visibleLociMemory.memory:null;
+    if(view==="learn")return !hidden&&sub===w.id?recallMemory(w):null;
+    if(view==="review")return review?.revealed&&review.queue[review.index]?.id===w.id?recallMemory(w):null;
+    if(view==="words"||view==="gallery")return recallMemory(w);
+    return null;
+  }
+  function playFile(w,language,memory) {
+    stopSound();
+    if(!memory||!["en","vi"].includes(language))return;
+    const failed=()=>notify('Không phát được tệp MP3. Hãy tải lại trang hoặc nghe mẫu từ điển.');
+    if(!window.VocaAudio?.play(w.id,language,memory,failed))return failed();
+    notify(language==="vi"?"Đang mở bản thu giọng máy hướng dẫn cách nhớ.":"Đang mở mẫu phát âm giọng máy.");
+  }
   function pronounce(w) {
     return `<div class="pron"><p>US · ${e(w.ipaUS)}</p><p>UK · ${e(w.ipaUK)}</p></div>
-       <div class="actions">${sourceButton(w)}${action('speak',icon('sound')+' Giọng máy','small',`data-id="${w.id}"`)}</div>
+       <div class="actions">${englishAudio(w)}${sourceButton(w)}</div>
+        ${window.VocaAudio?.file(w.id,"en") ? '<p class="muted audio-credit">MP3 là giọng máy Anh–Mỹ. <a href="audio/CREDITS.md" target="_blank" rel="noopener noreferrer">Nguồn giọng máy</a></p>' : ''}
        ${w.ipaScope && !w.ipaScope.startsWith('Từ đơn;') ? `<p class="muted">${e(w.ipaScope)}</p>` : ''}
        ${w.notes ? `<p class="muted">${e(w.notes)}</p>` : ''}
        ${moreSources(w)}`;
   }
   function learn(w) {
     if (!w) return notFound();
+    const memory=recallMemory(w);
     const detail = hidden ?
-      `<div class="panel word-face recall">${memoryLine(w)}<h3>Ở đây có gì?</h3><p>Tưởng tượng lại hành động. Nói từ tiếng Anh, cách đọc và nghĩa trước khi mở thẻ.</p>
+      `<div class="panel word-face recall" data-voca-swipe>${memoryLine(w)}<h3>Ở đây có gì?</h3><p>Tưởng tượng lại hành động. Nói từ tiếng Anh, cách đọc và nghĩa trước khi mở thẻ.</p>
       ${action('reveal',icon('replay')+' Xem đáp án','primary')}</div>` :
-      `<div class="learn-grid">
+      `<div class="learn-grid" data-voca-swipe>
         <div class="word-face panel">
           <div class="split"><span class="eyebrow">TOEIC 600 · #${w.id}</span>${saveButton(w)}</div>
           <h1 lang="en">${e(w.word)}</h1><span class="badge">${e(w.pos)}</span><h2>${e(w.meaning)}</h2>
@@ -220,19 +250,16 @@
         <div class="word-back panel">
           ${memoryLine(w)}
           <h3>${e(w.method || 'Cách nhớ')}</h3>
-          <p>${e(w.cue)}</p><p>${e(w.scene)}</p>
+           <p>${e(memory.cue)}</p><p>${e(memory.action)}</p>
           ${w.homophone ? `<p><strong>Đồng âm:</strong> ${e(w.homophone)}</p>` : ''}
-          <div class="actions">
-            ${action('guide',icon('sound')+' Nghe cách nhớ · giọng máy','small',`data-id="${w.id}"`)}
-            ${action('stop-sound','Dừng nghe','small ghost')}
-          </div>
-          <blockquote><span lang="en">${e(w.example)}</span><small>${e(w.exampleVi)}</small></blockquote>
+                     ${guideButtons(w,memory)}
+<blockquote><span lang="en">${e(w.example)}</span><small>${e(w.exampleVi)}</small></blockquote>
           ${gallery.some(x => x.id === w.id) ? link('gallery/'+w.id,icon('gallery')+' Xem tranh gốc · bản 1','small') :
             newById.has(w.id) ? link('gallery/'+w.id,icon('gallery')+' Xem tranh minh họa','small') : ''}
         </div></div>`;
     return `<section class="learn"><div class="page-head">${link('words',icon('prev')+' Danh sách','small ghost')}
        ${hidden ? '<span class="badge">Đang tự nhớ</span>' : action('recall',icon('replay')+' Tự nhớ · Ẩn đáp án','small')}</div>
-       ${detail}${pageNav('learn',w,words,'review','Ôn tập')}</section>`;
+       ${detail}${pageNav('learn',w,words,'review','Ôn tập')}${swipeHint}</section>`;
   }
 
   function reviewScreen() {
@@ -268,7 +295,7 @@
       ${review.revealed ? `<h1 lang="en">${e(w.word)}</h1><p>${e(w.pos)} · ${e(w.meaning)}</p>
          <p class="pron">US · ${e(w.ipaUS)} &nbsp; UK · ${e(w.ipaUK)}</p>
          <p>${e(w.scene)}</p><div class="actions">
-         ${sourceButton(w)}${action('speak',icon('sound')+' Giọng máy','small',`data-id="${w.id}"`)}</div>
+         ${englishAudio(w)}${sourceButton(w)}</div>
          <div class="actions review-schedule">${action('rate-again','Chưa nhớ')}${action('rate-known',icon('check')+' Đã nhớ','primary')}</div>` :
         `<p>Nhắm mắt, nhớ lại cảnh ở mốc này và đọc từ tiếng Anh. Từ đó nghĩa là gì?</p>
           ${action('reveal','Xem đáp án','primary')}`}
@@ -375,7 +402,7 @@
       return `<div class="split pagination">${link('gallery',icon('prev')+' Bộ tranh gốc','small ghost')}
         ${link('loci/'+g.id,icon('motion')+' Xem LOCI động','small primary')}
        ${link('learn/'+g.id,'Học bản đã chỉnh','small ghost')}</div>${notice}
-        <section class="gallery-detail panel">
+        <section class="gallery-detail panel" data-voca-swipe>
           <img src="${e(g.image)}" alt="${e(g.alt)}" width="${g.width}" height="${g.height}">
           <div><p class="eyebrow">Mốc ${g.id} · ${e(g.locus)}</p>
           <h1 lang="en">${e(g.word)}</h1><p>${e(g.meaning)}</p>
@@ -385,7 +412,7 @@
             ${g.note?`<p>${e(g.note)}</p>`:''}
             <blockquote><span lang="en">${e(g.example)}</span><small>${e(g.exampleVi)}</small></blockquote>
             ${sourceButton(g)}
-          </details></div></section>${pageNav('gallery',g,gallery,'gallery','Bộ tranh')}`;
+          </details></div></section>${pageNav('gallery',g,gallery,'gallery','Bộ tranh')}${swipeHint}`;
     }
     return head('Thư viện tranh','Tuyến tranh gốc · 10 mốc đầu tiên, từ cổng đến cửa sổ.',downloads) + galleryPager(1) + notice +
       `<section class="gallery-grid">${gallery.map(g=>`<a class="gallery-card" href="#gallery/${g.id}">
@@ -447,7 +474,7 @@
       ${link('loci/'+w.id,icon('motion')+' Xem LOCI động','small primary')}
        ${link('learn/'+w.id,'Mở thẻ học','small ghost')}
       </div><p class="notice">Tranh minh họa mới · Mốc ${w.id}. Mẹo gợi âm không thay thế phiên âm và audio từ điển.</p>
-      <section class="gallery-detail panel">
+      <section class="gallery-detail panel" data-voca-swipe>
         <img decoding="async" src="${e(g.image)}" alt="${e(g.alt)}" width="640" height="640">
         <div><p class="eyebrow">Mốc ${w.id} · ${e(w.locus)}</p>
         <h1 lang="en">${e(w.word)}</h1><p><strong>${e(w.meaning)}</strong></p>
@@ -456,9 +483,9 @@
         <p><strong>Mẹo nhớ:</strong> ${e(w.cue)}</p>
         <p class="pron">US · ${e(w.ipaUS)}</p>
         <p class="pron">UK · ${e(w.ipaUK)}</p>
-        <div class="actions">${sourceButton(w)}${link('learn/'+w.id,icon('book')+' Xem mẹo nhớ và ví dụ','small')}</div></div>
+        <div class="actions">${englishAudio(w)}${sourceButton(w)}${link('learn/'+w.id,icon('book')+' Xem mẹo nhớ và ví dụ','small')}</div></div>
       </section>
-      <div class="split pagination">${previous}<span class="muted">Mốc ${w.id}</span>${following}</div>`;
+      <div class="split pagination">${previous}<span class="muted">Mốc ${w.id}</span>${following}</div>${swipeHint}`;
   }
   function galleryScreen() {
     if (sub.startsWith('page/')) {
@@ -471,6 +498,7 @@
   let loci;
   function paint(focus) {
     stopSound();
+    visibleLociMemory=null;
     if(view!=='loci') loci?.reset();
     if ($('#toast')) { $('#toast').hidden = true; $('#toast').textContent=''; }
     switch (view) {
@@ -579,7 +607,12 @@
         else hidden=false;
         paint(true);
         break;
-      case 'speak': case 'guide': if (w) speak(w,id==='guide'); break;
+      case 'speak': case 'guide': {
+        const memory=w&&playbackMemory(w);
+        if(memory)speak(w,id==='guide',memory);
+        break;
+      }
+      case 'listen-local': if(w)playFile(w,button.dataset.lang,playbackMemory(w));break;
       case 'stop-sound': stopSound(); break;
       case 'mark-known': case 'mark-again': {
         if (!w) return;
@@ -637,7 +670,16 @@
     if (view==='review'&&!review) paint(false);
   });
   loci = window.VocaMotion?.create({app, words, gallery:[...gallery,...illustrated],
-    e, icon, link, noMatch:()=>{app.innerHTML=notFound();}, pronounce, stopSound, fold:C.fold});
+    e, icon, link, noMatch:()=>{app.innerHTML=notFound();}, pronounce, stopSound, fold:C.fold,
+    memoryFor:recallMemory, guideButtons, swipeHint, setLociMemory:(id,memory)=>{visibleLociMemory=memory?{id,memory}:null;}});
+  window.VocaSwipe?.register(app,()=>["learn","loci","gallery"].includes(view)&&byId.has(sub)?view+"/"+sub:null,(routeKey,step)=>{
+    if(location.hash!=="#"+routeKey)return false;
+    const target=words[+sub-1+step];
+    if(!target)return false;
+    stopSound();
+    location.hash="#"+view+"/"+target.id;
+    return true;
+  });
   window.addEventListener('hashchange',route);
   window.addEventListener('pagehide',stopSound);
   document.addEventListener('visibilitychange',() => { if (document.hidden) stopSound(); });

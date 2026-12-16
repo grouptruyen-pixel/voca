@@ -14,6 +14,7 @@ SCRIPTS = {
     "data/toeic600.js", "data/original-gallery.js", "data/original-guide.js",
     "data/illustrated-gallery.js", "voca-core.js", "app.js",
     "data/loci-index.js", "loci-native.js", "loci-motion.js",
+    "data/audio-index.js", "voca-audio.js", "voca-swipe.js",
 }
 SCRIPT_RE = re.compile(r"""<script\b[^>]*?\bsrc=(["'])(?:\./)?([^"']+)\1[^>]*>\s*</script>""", re.I)
 STYLE_RE = re.compile(r"""<link\b[^>]*?\bhref=(["'])(?:\./)?styles\.css\1[^>]*>""", re.I)
@@ -49,6 +50,32 @@ def validate() -> None:
         with (ROOT / "assets" / "original" / rel).open("rb") as f:
             if f.read(len(magic)) != magic:
                 raise ValueError(f"Invalid original file: {rel}")
+
+
+def index_rows(file: str, variable: str):
+    original = read(file).strip()
+    start = "window." + variable + "="
+    if not original.startswith(start) or not original.endswith(";"):
+        raise ValueError(f"Invalid local index: {file}")
+    rows = json.loads(original[len(start):-1])
+    if not isinstance(rows, list) or any(not isinstance(row,dict) or not re.fullmatch(r"\d{3}",row.get("id","")) for row in rows):
+        raise ValueError(f"Invalid records in {file}")
+    return rows
+
+
+def audio_inline() -> str:
+    inputs=index_rows("data/audio-index.js","VOCA_AUDIO"); audio={}
+    for row in inputs:
+        id=row["id"]
+        if not 1<=int(id)<=600 or not re.fullmatch(r"audio/toeic600/[a-z0-9]+(?:-[a-z0-9]+)*\.mp3",row.get("en","")):
+            raise ValueError("Unsafe English clip path")
+        vi=row.get("vi")
+        if vi is not None and vi!=f"audio/toeic600/vi/{id}.mp3":
+            raise ValueError("Unexpected Vietnamese clip path")
+        for clip in filter(None,(row["en"],vi)):
+            if clip not in audio:audio[clip]=inline(clip,"audio/mpeg")
+    return ("window.VOCA_AUDIO="+json.dumps(inputs,ensure_ascii=False,separators=(",",":"))+";\n"+
+            "window.VOCA_AUDIO_BYTES="+json.dumps(audio,ensure_ascii=False,separators=(",",":"))+";\n")
 
 
 def build() -> str:
@@ -105,6 +132,8 @@ for (const picture of window.VOCA_GALLERY) {
             body += "window.VOCA_LOCI_PACK=" + json.dumps(chapters, ensure_ascii=False, separators=(",", ":")) + ";"
             body += "\nwindow.VOCA_NATIVE_ROWS=" + json.dumps(motion, ensure_ascii=False, separators=(",", ":")) + ";"
             body += "\nwindow.VOCA_NATIVE_ART=" + json.dumps(art, ensure_ascii=False, separators=(",", ":")) + ";"
+        elif rel == "data/audio-index.js":
+            body=audio_inline()
         else:
             body = read(rel)
         code.append(re.sub(r"</script", lambda _: r"<\/script", body, flags=re.I))

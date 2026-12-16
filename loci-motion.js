@@ -33,7 +33,7 @@
     return fetches.get(key);
   }
   const clamp = (n,lo,hi) => Math.min(hi,Math.max(lo,n));
-  function create({app, words, gallery, e, icon, link, noMatch, pronounce, stopSound, fold}) {
+  function create({app, words, gallery, e, icon, link, noMatch, pronounce, stopSound, fold, memoryFor, guideButtons, swipeHint, setLociMemory}) {
     const pics=new Map(gallery.map(g=>[g.id,g]));
     const cards=new Map(words.map(w=>[w.id,w]));
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,6 +52,7 @@
     }
     function reset() {
       stop();ticket++;current='';remembered=false;row=null;word=null;
+      setLociMemory('',null);
       manualPaused=false;allowedReduced=false;
     }
     function changeMode(next,status='') {
@@ -152,10 +153,11 @@
       results();
     }
     function detailHead(w) {
+      const cue = row && memoryFor(w,row).cue;
       return `<div class="page-head"><div class="loci-breadcrumb">
         ${link(pageRoute(pageOf(w.id)),icon('prev')+' Danh sách','small ghost')}
         <span class="eyebrow">LOCI động · Mốc ${w.id}</span>
-        ${!remembered && row?.cue ? `<p class="loci-topcue"><strong lang="en">${e(w.word)}</strong> · Gợi âm: ${e(row.cue.slice(0,85))}${row.cue.length>85?'…':''}</p>` : ''}</div>
+        ${!remembered && cue ? `<p class="loci-topcue"><strong lang="en">${e(w.word)}</strong> · Gợi âm: ${e(cue.slice(0,85))}${cue.length>85?'…':''}</p>` : ''}</div>
         <div class="actions">${remembered?'':button('recall',icon('replay')+' Tự nhớ','small')}</div></div>`;
     }
     function detailNav(w) {
@@ -169,13 +171,14 @@
       const w=word, p=row;
       if(!w)return;
       stopSound();stop();
+      setLociMemory(w.id,!remembered&&p?memoryFor(w,p):null);
       if (remembered) {
         app.innerHTML=`<section class="loci-detail">${detailHead(w)}
-         <section class="panel loci-recall">
+         <section class="panel loci-recall" data-voca-swipe>
           <p class="eyebrow">${e(w.route||'Tuyến trí nhớ')} · Mốc ${w.id}</p><h1>${e(w.locus)}</h1>
           <p>Nhìn lại mốc trong đầu. Từ tiếng Anh, cách đọc và nghĩa của cảnh ở đây là gì?</p>
           <div class="actions">${button('reveal','Hiện lại cảnh và đáp án','primary')}</div>
-         </section>${detailNav(w)}</section>`;
+         </section>${detailNav(w)}${swipeHint}</section>`;
         return;
       }
       if (!p) {
@@ -183,9 +186,9 @@
         return;
       }
       const pic=pics.get(w.id);
-      const cue=p.cue?.trim();
+      const memory=memoryFor(w,p), cue=memory.cue?.trim();
       app.innerHTML=`<section class="loci-detail">${detailHead(w)}
-        <div class="loci-layout">
+        <div class="loci-layout" data-voca-swipe>
           <figure class="loci-figure panel">
             <div class="loci-stage" id="lociStage" data-state="idle" data-word="${w.id}" role="img" aria-label="${e(pic?.alt||'Tranh của mốc LOCI')}">
               <img class="loci-poster" decoding="async" width="640" height="640" src="${e(pic?.image)}" alt="" draggable="false">
@@ -207,13 +210,14 @@
             </div>
             <ol class="loci-recipe">
               <li class="loci-step"><strong>Đặt ở đâu?</strong><p>${e(w.locus)}${w.route?' · '+e(w.route):''}</p></li>
-              <li class="loci-step"><strong>Điều gì xảy ra?</strong><p>${e(p.story)}</p></li>
+              <li class="loci-step"><strong>Điều gì xảy ra?</strong><p>${e(memory.action)}</p></li>
               <li class="loci-step"><strong>Nối với nghĩa</strong><p><b>${e(w.meaning)}</b> · Nhìn mốc, tự gọi lại từ và nghĩa. Khi luyện phát âm, đối chiếu IPA và audio.</p></li>
             </ol>
+            ${guideButtons(w,memory)}
             <div class="actions">${button('recall',icon('replay')+' Tự nhớ','small')}
               ${link('learn/'+w.id,icon('book')+' Thẻ học','small ghost')}</div>
           </article>
-        </div>${detailNav(w)}</section>`;
+        </div>${detailNav(w)}${swipeHint}</section>`;
       sync();
     }
     function show(sub) {

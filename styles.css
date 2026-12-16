@@ -665,3 +665,8 @@ details p {line-height:1.8}
 @media (forced-colors:active) {
   .loci-controls [data-loci-action="native-toggle"] {border:1px solid ButtonText}
 }
+
+[data-voca-swipe] {touch-action:pan-y pinch-zoom}
+.swipe-hint {display:none}
+@media (pointer:coarse) {.swipe-hint{display:block;text-align:center;font-size:.83rem;margin:8px 0 10px}}
+.voca-audio {margin-block:4px}
