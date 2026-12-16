@@ -152,12 +152,16 @@
         <nav id="lociPagination" class="split pagination" aria-label="Phân trang LOCI"></nav></section>`;
       results();
     }
+    function pictureEdition(w) {
+      return window.VocaAudio?.originalEdition?.(w.id,w.locus,w.meaning);
+    }
     function detailHead(w) {
-      const cue = row && memoryFor(w,row).cue;
+      const edition=pictureEdition(w);
+      const cue = row && (edition?.reading ?? memoryFor(w,row).cue);
       return `<div class="page-head"><div class="loci-breadcrumb">
         ${link(pageRoute(pageOf(w.id)),icon('prev')+' Danh sách','small ghost')}
         <span class="eyebrow">LOCI động · Mốc ${w.id}</span>
-        ${!remembered && cue ? `<p class="loci-topcue"><strong lang="en">${e(w.word)}</strong> · Gợi âm: ${e(cue.slice(0,85))}${cue.length>85?'…':''}</p>` : ''}</div>
+        ${!remembered && cue ? `<p class="loci-topcue"><strong lang="en">${e(w.word)}</strong> · ${edition?'Gợi âm gần đúng':'Gợi âm'}: ${e(cue.slice(0,85))}${cue.length>85?'…':''}</p>` : ''}</div>
         <div class="actions">${remembered?'':button('recall',icon('replay')+' Tự nhớ','small')}</div></div>`;
     }
     function detailNav(w) {
@@ -170,8 +174,10 @@
     function detail() {
       const w=word, p=row;
       if(!w)return;
+      const edition=pictureEdition(w);
+      const visibleMemory=p?(edition?.memory ?? memoryFor(w,p)):null;
       stopSound();stop();
-      setLociMemory(w.id,!remembered&&p?memoryFor(w,p):null);
+      setLociMemory(w.id,!remembered?visibleMemory:null);
       if (remembered) {
         app.innerHTML=`<section class="loci-detail">${detailHead(w)}
          <section class="panel loci-recall" data-voca-swipe>
@@ -186,7 +192,8 @@
         return;
       }
       const pic=pics.get(w.id);
-      const memory=memoryFor(w,p), cue=memory.cue?.trim();
+      const memory=visibleMemory, cue=(edition?.reading ?? memory.cue)?.trim();
+      const soundNote=edition?.soundNote ?? p.soundNote;
       app.innerHTML=`<section class="loci-detail">${detailHead(w)}
         <div class="loci-layout" data-voca-swipe>
           <figure class="loci-figure panel">
@@ -205,11 +212,12 @@
             <div class="loci-phonetics">
               <div class="loci-cue"><strong>Gợi âm tiếng Việt · không phải phiên âm chuẩn</strong>
               <p>${e(cue||'Không có móc âm tiếng Việt đủ sát. Ưu tiên nghe mẫu.')} </p>
-              ${p.soundNote?`<p>${e(p.soundNote)}</p>`:''}<details><summary>Cách đọc mẹo gợi âm</summary><p>Chữ HOA gợi nhịp nhấn. Âm trong ngoặc cần giữ gọn, không thêm tiếng. Dấu của chữ Việt trong từ móc không phải thanh điệu tiếng Anh.</p></details></div>
+               ${soundNote?`<p>${e(soundNote)}</p>`:''}<details><summary>Cách đọc mẹo gợi âm</summary><p>Chữ HOA gợi nhịp nhấn. Âm trong ngoặc cần giữ gọn, không thêm tiếng. Dấu của chữ Việt trong từ móc không phải thanh điệu tiếng Anh.</p></details></div>
               <div class="loci-sound"><strong>Phiên âm và mẫu nghe</strong>${pronounce(w)}</div>
             </div>
             <ol class="loci-recipe">
               <li class="loci-step"><strong>Đặt ở đâu?</strong><p>${e(w.locus)}${w.route?' · '+e(w.route):''}</p></li>
+               ${edition?`<li class="loci-step"><strong>Móc nhớ trong tranh gốc</strong><p>${e(memory.cue)}</p></li>`:''}
               <li class="loci-step"><strong>Điều gì xảy ra?</strong><p>${e(memory.action)}</p></li>
               <li class="loci-step"><strong>Nối với nghĩa</strong><p><b>${e(w.meaning)}</b> · Nhìn mốc, tự gọi lại từ và nghĩa. Khi luyện phát âm, đối chiếu IPA và audio.</p></li>
             </ol>

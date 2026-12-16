@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import re
 import runpy
@@ -14,7 +15,7 @@ SCRIPTS = {
     "data/toeic600.js", "data/original-gallery.js", "data/original-guide.js",
     "data/illustrated-gallery.js", "voca-core.js", "app.js",
     "data/loci-index.js", "loci-native.js", "loci-motion.js",
-    "data/audio-index.js", "voca-audio.js", "voca-swipe.js",
+    "data/audio-index.js", "data/original-loci-edition.js", "voca-audio.js", "voca-swipe.js",
 }
 SCRIPT_RE = re.compile(r"""<script\b[^>]*?\bsrc=(["'])(?:\./)?([^"']+)\1[^>]*>\s*</script>""", re.I)
 STYLE_RE = re.compile(r"""<link\b[^>]*?\bhref=(["'])(?:\./)?styles\.css\1[^>]*>""", re.I)
@@ -74,6 +75,20 @@ def audio_inline() -> str:
             raise ValueError("Unexpected Vietnamese clip path")
         for clip in filter(None,(row["en"],vi)):
             if clip not in audio:audio[clip]=inline(clip,"audio/mpeg")
+    original=index_rows("data/original-loci-edition.js","VOCA_ORIGINAL_EDITION")
+    canon={row["id"]:row for row in json.loads(read("data/toeic600.json"))[:10]}
+    if [r["id"] for r in original]!=list(canon):
+        raise ValueError("Original-picture voice index expects precisely mốc 001–010")
+    for item in original:
+        id=item["id"]; row=canon[id]; m=item["memory"]; voice=item["recording"]
+        digest=voice.get("clipSha256",""); path=voice.get("vi","")
+        if (item.get("edition")!="original-picture-v1" or m!=voice.get("recipe") or
+            m["locus"]!=row["locus"] or m["meaning"]!=row["meaning"] or
+            voice.get("guideSha256")!=hashlib.sha256(json.dumps(m,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode("utf-8")).hexdigest() or
+            not re.fullmatch(r"[a-f0-9]{64}",digest) or path!=f"audio/toeic600/vi-original/{id}-{digest}.mp3" or
+            hashlib.sha256((ROOT/path).read_bytes()).hexdigest()!=digest or path in audio):
+            raise ValueError("Original-picture audio: unpaired transcript or altered file: "+id)
+        audio[path]=inline(path,"audio/mpeg")
     return ("window.VOCA_AUDIO="+json.dumps(inputs,ensure_ascii=False,separators=(",",":"))+";\n"+
             "window.VOCA_AUDIO_BYTES="+json.dumps(audio,ensure_ascii=False,separators=(",",":"))+";\n")
 
@@ -93,7 +108,13 @@ def build() -> str:
     html, linked = STYLE_RE.subn(lambda _: "<style>\n" + css + "\n</style>", html)
     if linked != 1:
         raise ValueError("Expected one local stylesheet")
-    scripts = [m[2] for m in SCRIPT_RE.finditer(html)]
+    def script_path(url):
+        name, query, rev=url.partition("?")
+        if query and (name not in SCRIPTS or not re.fullmatch(r"v=[a-f0-9]{16}",rev) or
+                      hashlib.sha256((ROOT/name).read_bytes()).hexdigest()[:16]!=rev[2:]):
+            raise ValueError("Unsupported or stale local script: "+url)
+        return name
+    scripts = [script_path(m[2]) for m in SCRIPT_RE.finditer(html)]
     if set(scripts) != SCRIPTS or len(scripts) != len(SCRIPTS):
         raise ValueError(f"Enable inlining only for known local scripts: {scripts}")
     # Linked scripts defer until parsing; place their inline equivalents after the markup.
