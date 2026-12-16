@@ -15,7 +15,7 @@ Bộ TOEIC 600 giữ 600 mã thẻ, chia 60 nhóm. TOEIC 3000 là mục chờ d�
 
 Dùng **thẻ v2** để học. Móc gần âm tiếng Việt chỉ là liên tưởng, không thay IPA hoặc giọng mẫu. Đường dẫn từ điển cần Internet: chọn đúng từ loại và nghĩa khi nghe. Giọng tổng hợp, nếu trình duyệt có hỗ trợ, phụ thuộc thiết bị và không phải bản thu của từ điển.
 
-**Mười tranh gốc** và tài liệu PDF giữ lại tuyến ghi nhớ ban đầu. Một số cảnh và câu gợi nhớ của tuyến này khác bản v2. Hãy xem riêng như tư liệu gốc, không ghép hình cũ với cách đọc mới một cách máy móc. Thư viện có 100 tranh: 10 tranh gốc và 90 minh họa bổ sung từ mốc 011 đến 100 theo nội dung thẻ v2. Mỗi trang có 10 tranh; PDF và ZIP gốc vẫn chỉ chứa mốc 001–010.
+**Mười tranh gốc** và tài liệu PDF giữ lại tuyến ghi nhớ ban đầu. Một số cảnh và câu gợi nhớ của tuyến này khác bản v2. Hãy xem riêng như tư liệu gốc, không ghép hình cũ với cách đọc mới một cách máy móc. Thư viện có 600 tranh: 10 tranh gốc và 590 minh họa bổ sung từ mốc 011 đến 600 theo nội dung thẻ v2. Trang chỉ hiển thị và tải hình cho nhóm đang xem. Mỗi trang có 10 tranh; PDF và ZIP gốc vẫn chỉ chứa mốc 001–010.
 
 ### Tiến độ nằm ở đâu?
 
@@ -31,7 +31,7 @@ Dấu lưu, lịch ôn và kết quả chỉ nằm trong bộ nhớ cục bộ c
 | `data/toeic600.json`, `data/toeic600.js` | Cùng dữ liệu đã chuẩn hóa; bản JS nạp được cả khi mở tệp cục bộ |
 | `data/original-gallery.*`, `data/original-guide.js` | Hình, địa điểm và bài hướng dẫn gốc |
 | `assets/original/` | 10 tranh WebP, ảnh thu nhỏ, [PDF gốc](assets/original/10-tu-dau.pdf) và [ZIP gốc](assets/original/10-tranh.zip) |
-| `data/illustrated-gallery.*`, `assets/illustrated/` | 90 tranh bổ sung & mô tả thay thế |
+| `data/illustrated-gallery.*`, `assets/illustrated/` | 590 tranh bổ sung & mô tả thay thế |
 | `assets/fonts/` | Be Vietnam Pro và Newsreader, đi kèm từng giấy phép SIL OFL |
 
 Không dùng từ tiếng Anh làm khóa riêng. Có 595 cách viết cho 600 thẻ vì Address (016/017), Anticipate (040/058), Break (077/078), Close (103/104), Commercial (111/112) xuất hiện hai lần. Tiến độ cần bám mã khóa học và mã thẻ.
@@ -41,12 +41,12 @@ Không dùng từ tiếng Anh làm khóa riêng. Có 595 cách viết cho 600 th
 - Chạy `python tools/import-toeic600.py --check` để đối chiếu các bản dùng cho trình duyệt với CSV và bảng từ loại, địa điểm. Kiểm tra này không thay tệp.
 - Từ loại do người biên soạn bổ sung theo nghĩa của từng mốc; nhóm 02–60 dùng tuyến gợi ý. Bảng CSV được kiểm tra bằng SHA-256; giữ nguyên cả mã hóa và dấu xuống dòng. Khi cần chỉnh từ loại hoặc địa điểm, cập nhật `tools/word-classes.txt` hoặc `tools/routes.txt` và chạy `python tools/import-toeic600.py`. Lệnh không có `--check` sẽ **ghi lại hai tệp** `data/toeic600.js` và `data/toeic600.json`.
 - Chạy `node tools/test-voca.cjs` (Node.js 22) để kiểm tra bộ lọc, cách lưu tiến độ, lịch ôn và cách tạo câu hỏi theo hai chiều. Không cần npm.
-- Chạy `python tools/check-gallery.py` để kiểm tra ID 011–100, ảnh SVG tự chứa và mô tả thay thế.
+- Chạy `python tools/check-gallery.py` để kiểm tra ID 011–600, ảnh SVG tự chứa và mô tả thay thế.
 - Kiểm tra nhanh sau mỗi lần cập nhật: mở thẳng `#learn/103`, tải lại trang và so sánh với `#learn/104`; xem bộ 10 tranh gốc; lưu một thẻ và làm trọn một bài trắc nghiệm trên điện thoại.
 
 ## Xem trước và đóng gói
 
-- Website dùng đường dẫn tương đối. Khi triển khai tại một thư mục con như `/voca/`, giữ nguyên cây thư mục và để `index.html` ở đầu thư mục đó. Không cần máy chủ ứng dụng. Có thể mở trực tiếp `/voca/#gallery/page/10` hoặc `/voca/#gallery/100`.
+- Website dùng đường dẫn tương đối. Khi triển khai tại một thư mục con như `/voca/`, giữ nguyên cây thư mục và để `index.html` ở đầu thư mục đó. Không cần máy chủ ứng dụng. Có thể mở trực tiếp `/voca/#gallery/page/60` hoặc `/voca/#gallery/600`.
 - Chạy `python tools/export_standalone.py` để kiểm tra dữ liệu, tranh, tệp gốc và các đường dẫn có thể đóng gói. Yêu cầu Python 3.10 trở lên; không cần thư viện bổ sung.
-- Chạy `python tools/export_standalone.py Voca.html` để tạo **một tệp học ngoại tuyến**. Chọn tên tệp chưa tồn tại. Bản này có nội dung bài học và 100 tranh; các nút tải PDF và ZIP gốc chỉ có ở bản đầy đủ. Tệp đơn không cần đặt cạnh tệp nguồn.
+- Chạy `python tools/export_standalone.py Voca.html` để tạo **một tệp học ngoại tuyến**. Chọn tên tệp chưa tồn tại. Bản này có nội dung bài học và 600 tranh; các nút tải PDF và ZIP gốc chỉ có ở bản đầy đủ. Tệp đơn không cần đặt cạnh tệp nguồn.
 - Trước khi đưa lên một kho công khai, kiểm tra quyền chia sẻ của cả tệp đính kèm và bảng nguồn. Bản phát hành cục bộ không tự đưa nội dung hay lịch sử học lên mạng.

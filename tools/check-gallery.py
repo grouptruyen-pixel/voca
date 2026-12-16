@@ -6,7 +6,7 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = tuple(f"{i:03d}" for i in range(11, 101))
+EXPECTED = tuple(f"{i:03d}" for i in range(11, 601))
 NS = "{http://www.w3.org/2000/svg}"
 ELEMENTS = set(("svg g defs path rect circle ellipse polygon polyline line use title desc "
     "linearGradient radialGradient stop clipPath pattern marker mask filter feFlood "
@@ -43,6 +43,7 @@ def check(base=ROOT):
     rows = json.loads(reader('data/illustrated-gallery.json'))
     assert tuple(r['id'] for r in rows) == EXPECTED
     assert reader('data/illustrated-gallery.js') == js(rows)
+    assert len(js(rows).encode('utf-8')) <= 262144, 'Gallery browse manifest is oversized'
     old = json.loads(reader('data/original-gallery.json'))
     assert [r['id'] for r in old] == [f'{i:03d}' for i in range(1,11)]
     course = json.loads(reader('data/toeic600.json'))
@@ -64,4 +65,4 @@ def check(base=ROOT):
 
 if __name__ == '__main__':
     art = check()
-    print(f"{len(art)} square SVGs validated and unique, ID 011–100; original IDs 001–010")
+    print(f"{len(art)} square SVGs validated and unique, ID 011–600; original IDs 001–010")

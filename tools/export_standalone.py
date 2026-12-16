@@ -108,7 +108,7 @@ for (const picture of window.VOCA_GALLERY) {
         raise ValueError("Check font URLs")
     if html.count("data:image/webp;base64,") != 10 or PICTURE_RE.search(html):
         raise ValueError("Check picture references")
-    if html.count("data:image/svg+xml;base64,") != 90 or "assets/illustrated/" in html:
+    if html.count("data:image/svg+xml;base64,") != 590 or "assets/illustrated/" in html:
         raise ValueError("Check supplemental picture references")
     return html
 
@@ -123,4 +123,4 @@ if __name__ == "__main__":
             parser.error("Choose a new .html filename, not the source entrypoint.")
         with args.output.open("xb") as target:
             target.write(result)
-    print(f"OK: 600 study cards, 100 illustrations (10 originals + 90 supplemental), {len(result):,} bytes")
+    print(f"OK: 600 study cards, 600 illustrations (10 originals + 590 supplemental), {len(result):,} bytes")
