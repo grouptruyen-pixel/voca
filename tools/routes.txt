@@ -1,0 +1,60 @@
+Nhà mình|Cổng|Hộp thư|Cửa chính|Tủ giày|Gương hành lang|Bàn ăn|Bồn rửa|Tủ lạnh|Bếp|Cửa sổ
+Sân nhà ngoại|Lối gạch|Giàn hoa giấy|Bể cá vàng|Vòi tưới cây|Vườn rau|Gốc ổi|Xích đu gỗ|Chum nước|Bậc tam cấp|Chõng tre
+Phòng khách|Thảm cửa|Tủ chìa khóa|Ghế dài|Gối tựa|Bàn trà|Đèn cây|Kệ tivi|Loa gỗ|Đồng hồ treo tường|Rèm cửa
+Góc học bài|Ghế xoay|Ngăn kéo|Hộp bút|Vở ô ly|Đèn bàn|Giá đỡ sách|Bảng ghim|Quả địa cầu|Kệ truyện|Móc cặp
+Lớp học|Biển lớp|Công tắc đèn|Bục giảng|Bảng xanh|Hộp phấn|Bàn giáo viên|Dãy bàn đầu|Quạt trần|Góc trực nhật|Tủ cuối lớp
+Sân trường|Chốt bảo vệ|Cổng trường|Cột cờ|Trống trường|Hàng ghế đá|Gốc phượng|Điểm nước uống|Lưới bóng rổ|Nhà xe|Cầu thang
+Thư viện|Cửa kính|Quầy mượn sách|Máy quét thẻ|Giá báo|Kệ truyện tranh|Bậc thang gỗ|Bàn đọc tròn|Đèn đọc sách|Hộp trả sách|Lối ra vườn
+Căng tin|Hàng dây chờ|Bảng món|Ngăn đựng khay|Tủ cơm|Nồi canh|Rổ đũa|Quầy thanh toán|Bàn dài|Bình nước|Kệ trả khay
+Phòng mỹ thuật|Bảng mẫu màu|Rổ cọ|Giá vẽ|Bảng pha màu|Cốc rửa cọ|Tượng mẫu|Bánh xe gốm|Kệ phơi tranh|Khung tranh|Tủ đất sét
+Phòng âm nhạc|Giỏ nhạc cụ|Đàn piano|Ghế đàn|Giá nhạc|Đàn ghi-ta|Bộ trống|Chân micro|Loa thùng|Máy nhịp|Tủ bản nhạc
+Bến xe buýt|Mái che|Sơ đồ tuyến|Ghế chờ|Biển số tuyến|Bậc lên xe|Máy soát vé|Tay vịn|Dây treo|Nút xuống xe|Cửa sau
+Ga tàu|Tháp đồng hồ|Ô bán vé|Bảng giờ tàu|Tủ gửi đồ|Cổng soát vé|Cầu vượt|Vạch chờ|Cửa toa|Giá hành lý|Bàn cạnh ghế
+Sân bay|Làn xe đón khách|Xe đẩy hành lý|Quầy làm thủ tục|Cân vali|Máy soi hành lý|Cổng khởi hành|Ống lồng|Hàng ghế giữa|Cửa sổ máy bay|Băng chuyền hành lý
+Bến phà|Cổng bến|Nhà đợi|Quầy vé phà|Cầu dẫn|Lan can tàu|Phao cứu sinh|Ghế boong|Cột cờ tàu|Dây neo|Bến bên kia
+Phố đi bộ|Cột mốc đường|Đèn đường|Xe kem|Đài phun nước|Bốt điện thoại|Ghế sắt|Bản đồ phố|Tượng đồng|Cầu gỗ|Cổng vòm
+Khu chợ sáng|Mái chợ|Sạp rau|Thúng cà chua|Rổ trứng|Quầy đậu|Bể cá|Xe trái cây|Bàn cân|Sạp mây tre|Quán nước
+Siêu thị|Cửa xoay|Dãy xe đẩy|Giỏ xách tay|Quầy bánh mì|Tủ sữa|Kệ gia vị|Tủ đông|Đầu đọc mã|Băng chuyền quầy thu ngân|Bàn đóng túi
+Tiệm bánh|Chuông cửa|Túi bột|Bát trộn|Cây cán bột|Khuôn bánh|Lò nướng|Vỉ làm nguội|Bàn phủ kem|Tủ bánh|Cuộn ruy băng
+Quán cà phê|Hàng cây hiên|Bảng giá|Quầy gọi món|Máy xay|Máy pha|Bình sữa|Kệ cốc|Bàn sát tường|Chậu sen đá|Ban công
+Nhà hàng|Bục đón khách|Giá áo|Bàn cạnh cửa|Khăn trải bàn|Bình hoa|Giỏ bánh|Xe phục vụ|Cửa bếp|Quầy tráng miệng|Sổ góp ý
+Hiệu sách|Tủ kính mặt tiền|Giỏ sách giảm giá|Kệ ngoại ngữ|Tháp từ điển|Bàn sách mới|Góc thiếu nhi|Tủ bưu thiếp|Giá sổ tay|Bàn gói quà|Máy in hóa đơn
+Tiệm hoa|Mái bạt|Xô hoa hồng|Giá lan|Kệ chậu sứ|Bình phun sương|Bàn bó hoa|Dây buộc|Kéo cắt cành|Khay thiệp|Giỏ giao hoa
+Cửa hàng xe đạp|Giá treo xe|Chuông xe|Ghi đông|Giỏ trước|Bánh xe|Bàn đạp|Yên xe|Gác ba-ga|Ống bơm|Thùng dụng cụ
+Bưu điện|Biển bưu điện|Thùng thư đỏ|Giá phong bì|Kệ tem|Bàn viết thư|Ô gửi hàng|Cân bưu kiện|Con dấu|Xe thư|Cửa kho
+Văn phòng|Đầu đọc thẻ|Bàn lễ tân|Bình nước lọc|Máy photocopy|Bàn làm việc|Màn hình|Kệ hồ sơ|Phòng họp kính|Bảng trắng|Cửa thang máy
+Rạp chiếu phim|Áp phích lớn|Quầy vé|Tủ bắp rang|Máy nước ngọt|Máy quét vé|Rèm nhung|Bậc thềm sáng|Hàng ghế đôi|Màn bạc|Buồng chiếu
+Nhà hát|Thềm đá|Sảnh đèn chùm|Cầu thang đỏ|Ban công khán giả|Dàn nhạc|Màn nhung|Sân khấu|Đèn rọi|Bàn hóa trang|Lối hậu trường
+Bảo tàng|Tượng sân trước|Bản đồ tham quan|Quầy tai nghe|Bộ xương khủng long|Tủ hóa thạch|Sa bàn làng cổ|Trống đồng|Bức tranh lớn|Phòng chiếu|Gian lưu niệm
+Công viên|Cổng cây leo|Đường chạy|Hồ sen|Cầu đá|Bãi cỏ|Vườn hồng|Máy tập chân|Lều nghỉ|Xe bán nước|Bãi xe đạp
+Khu vui chơi|Cầu trượt|Thang dây|Bể bóng|Ống chui|Bập bênh|Nhà cây|Đu quay|Hố cát|Sàn nhún|Quầy đổi quà
+Sân bóng đá|Cửa khán đài|Khu thay đồ|Tủ giày đinh|Đường hầm|Ghế dự bị|Cột cờ góc|Khung thành|Chấm phạt đền|Vòng tròn giữa sân|Bảng tỷ số
+Nhà thi đấu|Mái vòm|Bục soát vé|Cầu thang khán đài|Đồng hồ điện tử|Bàn trọng tài|Giá bóng|Rổ bóng|Vạch giữa sân|Khu cổ động|Bục huy chương
+Bể bơi|Giá dép|Ngăn đồ|Vòi sen|Bể rửa chân|Thang xuống nước|Dây chia làn|Bục xuất phát|Ghế cứu hộ|Giá phao|Khăn tắm
+Sân cầu lông|Cửa lưới|Giá vợt|Giỏ cầu|Ghế trọng tài|Cột lưới|Vạch giao cầu|Giữa sân|Đường biên|Ghế nghỉ|Máy bán nước
+Sân trượt băng|Biển bông tuyết|Quầy thuê giày|Băng ghế buộc dây|Giá mũ|Cổng vào sân|Lan can trắng|Vòng tròn đỏ|Loa trên cao|Khu người mới|Máy làm phẳng băng
+Bãi biển|Lối ván gỗ|Hàng dừa|Ô che nắng|Ghế xếp|Lâu đài cát|Tháp cứu hộ|Vệt sóng|Bãi vỏ sò|Thuyền thúng|Mỏm đá
+Thủy cung|Cửa cá voi|Bể sao biển|Đường hầm kính|Bể san hô|Hồ rùa|Bức tường sứa|Cầu quan sát|Khu chim cánh cụt|Mô hình tàu đắm|Cửa hình vỏ sò
+Sở thú|Quầy bản đồ|Chuồng hươu|Hồ hà mã|Đảo khỉ|Vườn công|Nhà voi|Cầu treo|Hồ cá sấu|Chuồng gấu|Xe điện
+Nông trại|Rào gỗ|Luống cà rốt|Nhà kính|Giếng nước|Cối xay gió|Nhà kho|Xe rơm|Chuồng bò|Chuồng gà|Bờ ao
+Vườn cây ăn trái|Lối đá cuội|Giàn chanh dây|Cây xoài|Cây mận|Thang hái quả|Rổ tre|Vườn bưởi|Mương tưới|Lán nghỉ|Xe kéo
+Rừng thông|Bảng đường mòn|Cổng gỗ|Gốc thông già|Mỏm đá phủ rêu|Cầu qua suối|Lều cắm trại|Võng sọc|Đống củi|Bàn dã ngoại|Đài quan sát
+Đỉnh núi|Trạm cáp treo|Ca-bin đỏ|Cột mốc độ cao|Bậc đá|Lan can gỗ|Ống nhòm|Tảng đá phẳng|Tháp gió|Biển chỉ hướng|Quán trà nóng
+Bờ hồ|Rặng liễu|Bảng nội quy|Bến thuyền|Nhà mái lá|Cầu tàu|Thuyền thiên nga|Cọc buộc dây|Bè tre|Thềm ngắm cảnh|Bàn cờ đá
+Khách sạn|Thảm đỏ|Xe đẩy vali|Quầy nhận phòng|Thang máy kính|Hành lang|Ổ khóa thẻ|Kệ hành lý|Giường đôi|Bàn đầu giường|Cửa ban công
+Phòng khám|Cửa tự động|Máy lấy số|Khu chờ|Cân sức khỏe|Thước đo chiều cao|Bàn khám|Máy đo huyết áp|Bảng thị lực|Bồn rửa tay|Quầy nhận thuốc
+Nha khoa|Biển răng cười|Bàn đăng ký|Kệ tạp chí|Mô hình hàm răng|Ghế nha khoa|Đèn khám|Khay dụng cụ|Cốc súc miệng|Gương cầm tay|Kệ bàn chải
+Phòng thí nghiệm|Tủ áo choàng|Giá kính bảo hộ|Bàn quan sát|Kính hiển vi|Ống nghiệm|Bình tam giác|Cân điện tử|Khay mẫu|Máy tính|Bảng kết quả
+Xưởng mộc|Cửa chớp|Kệ gỗ|Bàn bào|Thước vuông|Hộp đinh|Bàn kẹp|Giỏ mùn cưa|Giá sơn|Ghế đẩu|Kệ thành phẩm
+Xưởng may|Cuộn vải|Manơcanh|Thước dây|Bảng màu chỉ|Bàn cắt|Máy may|Khay cúc|Cầu là|Gương soi|Sào treo áo
+Tiệm ảnh|Bức tường ảnh|Tủ ống kính|Chân máy|Đèn chớp|Phông xanh|Ghế mẫu|Gương trang điểm|Máy in ảnh|Bàn đóng khung|Kệ album
+Trường quay|Đèn báo|Bàn kịch bản|Máy quay|Giá micro|Bục dẫn chương trình|Màn hình nền|Hộp đạo cụ|Bàn trộn âm|Ghế đạo diễn|Màn hình kiểm tra
+Nhà sách cũ|Cửa gỗ xanh|Thùng truyện cũ|Kệ bản đồ|Thang trượt|Tủ kính sách quý|Bàn đóng gáy|Giỏ thẻ đánh dấu|Máy hát đĩa|Ghế bành|Đèn dầu
+Phòng thiên văn|Tiền sảnh|Mô hình tên lửa|Bản đồ sao|Quả cầu mặt trăng|Mô hình Mặt Trời|Vòng sao Thổ|Ghế ngả|Trần vòm|Kính thiên văn|Cửa sân thượng
+Hội chợ đêm|Cổng đèn lồng|Gian tò he|Quầy kẹo bông|Vòng ném cổ chai|Bể vớt cá|Xe điện đụng|Ngựa gỗ|Vòng quay lớn|Sân khấu nhỏ|Quầy bóng bay
+Tiệm kem|Biển que kem|Tủ vị kem|Giá ốc quế|Muỗng múc|Khay cốm màu|Bình si-rô|Máy làm kem|Chồng ly giấy|Bàn ghế sọc|Xe kem nhỏ
+Phố cổ|Biển tên phố|Giếng cổ|Mái ngói|Dãy đèn lồng|Quán trà|Gian lụa|Cửa chạm hoa|Hẻm hẹp|Cầu ngói|Bến sông
+Làng gốm|Cổng làng|Xe đất sét|Bàn xoay|Khuôn gốm|Giàn phơi|Bàn vẽ men|Kệ bát|Lò nung|Dãy bình hoa|Quầy đóng hộp
+Vườn bách thảo|Cổng sắt|Vườn dương xỉ|Hồ súng|Cầu cong|Nhà lan|Khu xương rồng|Tượng chim|Thảm hoa|Chòi lục giác|Lối tre
+Nhà văn hóa|Bảng hoạt động|Hòm góp ý|Góc đọc báo|Tủ cờ vua|Phòng múa|Sàn gỗ|Trống hội|Sân sau|Tủ cúp|Hàng cờ
+Sân thượng|Cửa cầu thang|Giàn phơi|Chậu bạc hà|Bình tưới|Hàng cà chua|Góc ghế mây|Bàn trà thấp|Đèn dây|Lan can|Chuông gió

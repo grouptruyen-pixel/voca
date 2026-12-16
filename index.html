@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Học từ vựng TOEIC bằng phương pháp loci. Tra cứu cách phát âm, gắn từ với từng cảnh nhớ, ôn bằng thẻ và tự kiểm tra.">
+  <title>Voca · Học từ vựng TOEIC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23155b51'/%3E%3Cpath d='M4 9q7 0 13 5v19L4 12zM20 14q6-5 16-6L20 33z' fill='%23fbfbef'/%3E%3Ccircle cx='18.5' cy='8' r='3.5' fill='%23ffab43'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data/toeic600.js" defer></script>
+  <script src="data/original-gallery.js" defer></script>
+  <script src="data/original-guide.js" defer></script>
+  <script src="voca-core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" class="sprites" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4.5v14c4-.5 7-.2 10 1.5 3-1.7 6-2 10-1.5v-14C19 4 15 4 12 6v14"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5z"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><path d="M3.2 10A9 9 0 1 1 5 17M3 4v6h6M12 7v5l3 2"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><rect x="8" y="2" width="8" height="4" rx="1.5" fill="white"/><path d="m8 13 2.5 2.5 5.5-6"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 19 5-5 3 3 6-7 5 6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 1 9M3 4v6h6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M13 3h8v8m0-8L10 14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v5h5M9 12h6m-6 4h4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3L7 14.5l-5-5 7-1z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C6 16 2 13 2 9a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-4 7-10 12z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 15 9-15 9z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  </svg>
+  <a href="#app" class="skip" onclick="document.getElementById('app').focus();return false">Đến nội dung chính</a>
+  <div id="reader">
+  <header class="masthead">
+    <div class="frame">
+      <a href="#home" class="logo" aria-label="Voca, trang chủ">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path fill="#1b6e66" d="M1 9q9 0 17 5v22L1 12z"/><path fill="#143c37" d="M21 14q8-5 18-6L21 36Z"/><circle cx="19.5" cy="6.5" r="4" fill="#ed9538"/></svg>
+        Voca
+      </a>
+      <nav class="nav" aria-label="Điều hướng chính">
+        <a href="#home" data-route="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Khóa học</a>
+        <a href="#words" data-route="words"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Từ vựng</a>
+        <a href="#review" data-route="review"><svg class="icon" aria-hidden="true"><use href="#i-review"/></svg>Ôn tập</a>
+        <a href="#quiz" data-route="quiz"><svg class="icon" aria-hidden="true"><use href="#i-quiz"/></svg><span class="wide-only">Trắc nghiệm</span><span class="phone-only">Kiểm tra</span></a>
+        <a href="#gallery" data-route="gallery"><svg class="icon" aria-hidden="true"><use href="#i-gallery"/></svg><span class="wide-only">Thư viện tranh</span><span class="phone-only">Tranh</span></a>
+      </nav>
+      <a class="saved-link" href="#words/saved"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Đã lưu</a>
+    </div>
+  </header>
+  <main class="frame" id="app" tabindex="-1">
+    <p role="status" class="loading">Đang mở bộ từ vựng…</p>
+  </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript>Vui lòng bật JavaScript để học và làm bài trắc nghiệm. <a href="assets/original/10-tu-dau.pdf">Xem 10 tranh gốc trong PDF.</a></noscript>
+  <template id="home-template">
+    <section class="home" aria-labelledby="home-title">
+      <div class="page-head">
+        <h1 id="home-title">Khóa học của bạn</h1>
+        <a href="#words" class="link"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Tra cứu từ</a>
+      </div>
+      <div class="home-grid">
+        <article class="course">
+          <div class="course-info">
+            <h2>TOEIC 600</h2>
+            <p class="locus"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Mốc <span id="resumeId"></span> · <span id="homePoint"></span></p>
+            <h3 class="course-word" id="resumeWord" lang="en"></h3>
+            <div class="home-definition"><span id="resumeIPA" lang="en"></span><span id="homeMeaning"></span></div>
+            <a id="continue" class="btn primary" href="#learn/001"><span id="startLabel">Bắt đầu học</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+          </div>
+          <svg class="house" viewBox="0 0 380 297" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <g id="tree">
+                <path d="M-22 5C-39-15-22-53-5-75Q1-84 8-73C22-53 34-20 27-1Q8 21-22 5Z" fill="currentColor"/>
+                <path d="M1 31V-50M1-4l14-17M1-14l-14-15" fill="none" stroke="#143d38" stroke-width="2.6"/>
+              </g>
+            </defs>
+            <circle cx="239" cy="104" r="77" fill="#ffc757"/>
+            <g fill="#fffdf3">
+              <path d="M251 86q4-13 18-11c7-29 47-25 50-6q25-6 27 17Z"/>
+              <path d="M110 110q5-14 16-11c7-23 41-17 42 1q18-1 15 10Z"/>
+            </g>
+            <path d="M141 63q7-5 14 2 2-8 13-10M189 46q5-5 11 0 2-7 9-9" stroke="#244f49" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="209" cy="249" rx="152" ry="21" fill="#b3d8c8"/>
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path fill="#124c44" d="m35 204 125-36 186 15-8 38-129 56-22-5Z"/>
+              <path fill="#dcbb79" d="m44 187 133 9 38 43-21 29-9 1-142-60Z"/>
+              <path fill="#fff9db" d="m43 185 142 56 7 25-8-3-141-60Z"/>
+              <path fill="#dbb46e" d="m195 247 141-53-3 21-129 56-12-4Z"/>
+              <path fill="#ffedbb" d="m197 245 139-54-1 18-138 58Z"/>
+              <path stroke="#bc9b6f" fill="none" stroke-width="1.4" d="m48 193 130 53m-110-38 110 47m32 2 110-46m-101 37 112-45"/>
+              <path fill="#fffdf3" d="M34 183q38-4 152 52l8 20Q156 219 34 190Z"/>
+              <path fill="#fffdf8" d="M194 255q-13-24 39-42l112-23v7q-72 10-151 58Z"/>
+              <path fill="#6ab590" d="M34 183 172 134l36 6-22 95Q101 189 34 183Z"/>
+              <path fill="#95d1a3" d="M186 235q22-20 159-45l-135-51-24 9Z"/>
+              <path fill="#fef6bd" d="M197 225q-22-3-45-12l-17-36 36-1 30 21q17 10 50 11l-22 7Q204 213 190 207Z"/>
+              <path fill="#c85f32" d="m272 227 16-6-1 27-8-4-9 11Z"/>
+              <use href="#tree" color="#357b5c" transform="translate(300 153) scale(1.1)"/>
+              <use href="#tree" color="#61a060" transform="translate(264 132) scale(1.1)"/>
+              <use href="#tree" color="#38815f" transform="translate(140 145) scale(.85)"/>
+              <path d="M174 94 247 72v38l-73 28Z" fill="#e37442"/>
+              <path d="m160 119 38-57 84 61-79 48Z" fill="#1e5148"/>
+              <path fill="#b9e0cf" d="m197 58 49 79v25l-67 25-27-70Z"/>
+              <path fill="#edc68c" d="m162 133 27-21 53 17-1 46-58 22Z"/>
+              <path fill="#fff5d6" d="m118 123 38-55 34 71v58l-72-25Z"/>
+              <path fill="#13574b" d="m145 182 26 9v-36c0-17-26-23-26-6Z"/>
+              <path fill="#348066" d="m147 152 9-3v36l-9-4Z"/>
+              <circle cx="154" cy="169" r="1.7" fill="#ffcf55"/>
+              <path fill="#16473c" d="m126 133 12 4v21l-12-5Z"/>
+              <path d="M132 136v19m-5-13 10 4" stroke="#fff6d8" fill="none" stroke-width="1.4"/>
+              <path d="m197 151 16-6v22l-16 6Zm24-9 14-5v22l-14 5Z" fill="#2e6d61"/>
+              <path d="m205 149v19m23-27v18m-31 3 16-6m8-3 14-5" stroke="#ffd995" fill="none" stroke-width="1.4"/>
+              <path fill="#b9492b" d="m103 118 49-62 51-16 61 87-74 23-38-76-41 48Z"/>
+              <path fill="#ed7540" d="m152 56 66-19 53 83-81 21Z"/>
+              <path fill="#ffd86c" d="m152 56 66-19 9 3-68 20Z"/>
+              <path d="m165 59 35 78m-22-82 36 78m-23-81 37 77m-23-81 39 78m-25-80 39 75" stroke="#c6522c" fill="none" stroke-width="2.3"/>
+              <path d="m162 77 67-19m-59 37 71-19m-63 37 74-20m-66 37 77-20" stroke="#f8a263" fill="none" stroke-width="2"/>
+              <path d="m193 78-2-42 16-4 2 41Z" fill="#bb552f"/>
+              <path d="m191 36 11-3 1 40-10 5Z" fill="#ffe4ac"/>
+              <path d="m187 36 18-7 6 2v6l-22 6Z" fill="#1f594a"/>
+              <circle cx="154" cy="111" r="9" fill="#337863"/>
+              <path d="M145 110h18m-9-8v18" fill="none" stroke="#ffe3ae" stroke-width="1.7"/>
+              <path d="m135 187 11-4 26 9-10 5Z" fill="#fffdf7"/>
+              <path d="m135 187 27 10 10-5v5l-10 4-27-10Z" fill="#c29f68"/>
+              <path d="m128 194 7-3 27 10-6 3Z" fill="#fffdf7"/>
+              <g fill="#20735b">
+                <path d="M233 189c-5-14 8-17 13-12-4-29 27-30 29-8 10-7 24-1 17 10Z"/>
+                <path d="M114 187c-13-16 0-30 9-21 5-14 22-4 19 9Z"/>
+              </g>
+              <use href="#tree" color="#91bb57" transform="translate(95 160) scale(.83)"/>
+              <use href="#tree" color="#98c865" transform="translate(264 177) scale(.55)"/>
+              <path d="M103 189v-25h13q11-1 11 9l-1 6-20-1" fill="#d75f32" stroke="#204939" stroke-width="2.4"/>
+              <path d="m110 170 9 1" stroke="#fff" stroke-width="2.3"/>
+              <path d="M49 154C12 101 97 68 108 93c9 21-67 17-70-11-2-19 15-29 30-31" stroke="#1c6858" stroke-dasharray="4 5" stroke-width="1.8" fill="none"/>
+              <path d="m47 37 83-24-44 60-4-21Z" fill="#fff" stroke="#1c6858" stroke-width="1.4"/>
+              <path d="m82 52 48-39-60 33 4 21Z" fill="#6eaf98" stroke="#1c6858" stroke-width="1.4"/>
+              <path d="m74 67 9-11 2 4Z" fill="#174a3f"/>
+            </g>
+          </svg>
+        </article>
+        <aside class="progress-card panel" aria-labelledby="progress-title">
+          <h2 id="progress-title">Tiến độ TOEIC 600</h2>
+          <p class="mastered"><span id="learned">0</span> / 600 từ đã nhớ</p>
+          <progress id="homeProgress" aria-label="Số từ đã nhớ" value="0" max="600"></progress>
+          <a href="#review"><svg class="icon" aria-hidden="true"><use href="#i-review"/></svg>Đến hạn ôn<span id="due">0</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+          <a href="#words/saved"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Đã lưu<span id="saved">0</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+          <a href="#quiz"><svg class="icon" aria-hidden="true"><use href="#i-quiz"/></svg>Làm trắc nghiệm<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+        </aside>
+      </div>
+      <section class="route">
+        <div class="split">
+          <h2>Nhóm <span id="resumeGroup">01</span> <span class="muted">/ 60</span></h2>
+          <a href="#words" class="link">Tất cả các từ<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+        </div>
+        <div id="homeStrip"></div>
+      </section>
+      <div class="home-grid extras">
+        <a class="gallery-promo" href="#gallery">
+          <img src="assets/original/008.webp" width="144" height="144" alt="">
+          <div><h2>Đi một vòng nhà</h2><p>Nhớ 10 từ đầu qua 10 bức tranh, từ cổng đến cửa sổ.</p><span class="link">Xem bộ tranh gốc<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></span></div>
+        </a>
+        <a class="later" href="#toeic3000">
+          <div><h2>TOEIC 3000</h2><p>Khóa học chưa có dữ liệu.</p></div>
+          <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+        </a>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

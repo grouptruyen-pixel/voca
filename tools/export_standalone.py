@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Create a single offline HTML copy of Voca. Standard library only (Python 3.10+)."""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = {
+    "data/toeic600.js", "data/original-gallery.js", "data/original-guide.js",
+    "voca-core.js", "app.js",
+}
+SCRIPT_RE = re.compile(r"""<script\b[^>]*?\bsrc=(["'])(?:\./)?([^"']+)\1[^>]*>\s*</script>""", re.I)
+STYLE_RE = re.compile(r"""<link\b[^>]*?\bhref=(["'])(?:\./)?styles\.css\1[^>]*>""", re.I)
+FONT_RE = re.compile(r"""url\(\s*(['"]?)(?:\./)?(assets/fonts/[A-Za-z0-9_.-]+\.woff2)\1\s*\)""")
+PICTURE_RE = re.compile(r"""(?:\./)?assets/original/\d{3}(?:-thumb)?\.webp""")
+
+
+def read(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding="utf-8-sig")
+
+
+def inline(rel: str, mime: str) -> str:
+    raw = (ROOT / rel).read_bytes()
+    if not raw:
+        raise ValueError(f"Empty asset: {rel}")
+    return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
+
+
+def validate() -> None:
+    words = json.loads(read("data/toeic600.json"))
+    if [str(x["id"]).zfill(3) for x in words] != [f"{i:03}" for i in range(1, 601)]:
+        raise ValueError("Expected 600 ordered course IDs, including repeated word forms.")
+    gallery = json.loads(read("data/original-gallery.json"))
+    if sorted(str(x["id"]).zfill(3) for x in gallery) != [f"{i:03}" for i in range(1, 11)]:
+        raise ValueError("Expected original picture IDs 001–010.")
+    for row in gallery:
+        for key in ("image", "thumb"):
+            rel = row[key]
+            if not PICTURE_RE.fullmatch(rel) or (ROOT / rel).read_bytes()[8:12] != b"WEBP":
+                raise ValueError(f"Invalid WebP: {rel}")
+    for rel, magic in [("10-tu-dau.pdf", b"%PDF"), ("10-tranh.zip", b"PK")]:
+        with (ROOT / "assets" / "original" / rel).open("rb") as f:
+            if f.read(len(magic)) != magic:
+                raise ValueError(f"Invalid original file: {rel}")
+
+
+def build() -> str:
+    validate()
+    html = read("index.html")
+    css = FONT_RE.sub(lambda m: 'url("' + inline(m[2], "font/woff2") + '")', read("styles.css"))
+    notices = sorted((ROOT / "assets" / "fonts").glob("*-OFL.txt"))
+    if not notices:
+        raise ValueError("Missing bundled font licenses")
+    for license_file in notices:
+        license_text = license_file.read_text(encoding="utf-8-sig").replace("*/", "* /")
+        css += f"\n/* {license_file.name}\n{license_text}\n*/\n"
+    html, linked = STYLE_RE.subn(lambda _: "<style>\n" + css + "\n</style>", html)
+    if linked != 1:
+        raise ValueError("Expected one local stylesheet")
+    scripts = [m[2] for m in SCRIPT_RE.finditer(html)]
+    if set(scripts) != SCRIPTS or len(scripts) != len(SCRIPTS):
+        raise ValueError(f"Enable inlining only for known local scripts: {scripts}")
+    # Linked scripts defer until parsing; place their inline equivalents after the markup.
+
+    html = SCRIPT_RE.sub("", html)
+    # The portable file has no companion downloads. Use only full-sized pictures;
+    # reusing each as its thumbnail avoids duplicating image data in the HTML.
+    html = re.sub(r'<a href="assets/original/10-tu-dau.pdf">[^<]*</a>', '',
+                  html)
+    html = re.sub(r'src="assets/original/(\d{3})(?:-thumb)?\.webp"',
+                  r'data-picture="\1"', html)
+    code = ["window.VOCA_FILES = {pdf: null, zip: null};"]
+    for rel in scripts:
+        if rel == "data/original-gallery.js":
+            rows = json.loads(read("data/original-gallery.json"))
+            for row in rows:
+                row["image"] = inline(row["image"], "image/webp")
+                row.pop("thumb")
+            gallery = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+            body = "window.VOCA_GALLERY = " + gallery + ";" + '''
+for (const picture of window.VOCA_GALLERY) {
+    picture.thumb = picture.image;
+    for (const root of [document, ...Array.from(document.querySelectorAll('template'), t => t.content)]) {
+        for (const img of root.querySelectorAll('[data-picture="' + picture.id + '"]')) {
+            img.src = picture.image;
+        }
+    }
+}'''
+        else:
+            body = read(rel)
+        code.append(re.sub(r"</script", lambda _: r"<\/script", body, flags=re.I))
+    payload = "\n".join(f"<script>\n{part}\n</script>" for part in code)
+    if html.count("</body>") != 1:
+        raise ValueError("Expected one closing body tag")
+    html = html.replace("</body>", payload + "\n</body>")
+    if "assets/fonts/" in css or "data:font/woff2;" not in css:
+        raise ValueError("Check font URLs")
+    if html.count("data:image/webp;base64,") != 10 or PICTURE_RE.search(html):
+        raise ValueError("Check picture references")
+    return html
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, nargs="?", help="New standalone HTML filename; omit to check only")
+    args = parser.parse_args()
+    result = build().encode("utf-8")
+    if args.output:
+        if args.output.suffix.lower() != ".html" or args.output.resolve() == ROOT / "index.html":
+            parser.error("Choose a new .html filename, not the source entrypoint.")
+        with args.output.open("xb") as target:
+            target.write(result)
+    print(f"OK: 600 study cards, 10 original illustrations, {len(result):,} bytes")
