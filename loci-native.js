@@ -138,16 +138,20 @@
 
   const nativePack=window.VOCA_NATIVE_ROWS ||= Object.create(null);
   const storyPack=window.VOCA_STORYBOOK_ROWS ||= Object.create(null);
+  const versions=new Map((document.querySelector("script[data-storybook-track-versions]")?.dataset.storybookTrackVersions || "")
+    .slice(0,700).split(",").filter(item=>/^[0-9]{3}:[0-9a-f]{16}$/.test(item)).map(item=>item.split(":")));
   const pending=new Map();
   const nativeBatch=id=>String(Math.floor((+id-1)/20)*20+1).padStart(3,"0");
   function load(id,storybook=false) {
     const key=nativeBatch(id), scope=storybook?"story-"+key:key;
     const pack=storybook?storyPack:nativePack;
     if(pack[key])return Promise.resolve(pack[key][id]);
+    const stamp=storybook?versions.get(key):null;
+    if(storybook&&!stamp)return Promise.reject(Error("Storybook track version unavailable"));
     if(!pending.has(scope)){
       const job=new Promise((resolve,reject)=>{
         const src=document.createElement("script");
-        src.src=(storybook?"data/storybook-motion/":"data/native/")+key+".js";
+        src.src=(storybook?"data/storybook-motion/":"data/native/")+key+".js"+(stamp?"?v="+stamp:"");
         src.async=true;
         src.onload=()=>{src.remove();pack[key]?resolve(pack[key]):reject(Error("Missing native track chunk"));};
         src.onerror=()=>{src.remove();reject(Error("Native track chunk unavailable"));};

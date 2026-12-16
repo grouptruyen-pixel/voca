@@ -32,6 +32,8 @@
   const recallMemory=(w,fallback)=>storybook.get(w.id)?.mnemonic || (!fallback&&window.VocaAudio?.legacyMemory(w.id,w.locus,w.meaning)) || {
     locus:w.locus,meaning:w.meaning,cue:fallback?.cue??w.cue,action:fallback?.story??w.scene
   };
+  const afterAnswerMemory = w => storybook.get(w.id)?.mnemonic
+    || window.VocaAudio?.originalEdition(w.id,w.locus,w.meaning)?.memory || {action:w.scene};
   const swipeHint = '<p class="swipe-hint muted">Vuốt trái để tới mốc sau, vuốt phải để quay lại.</p>';
   const newById = new Map(illustrated.map(entry => [entry.id,entry]));
   const galleryPageCount = 1 + Math.ceil(illustrated.length/10);
@@ -308,7 +310,7 @@
       ${memoryLine(w)}
       ${review.revealed ? `<h1 lang="en">${e(w.word)}</h1><p>${e(w.pos)} · ${e(w.meaning)}</p>
          <p class="pron">US · ${e(w.ipaUS)} &nbsp; UK · ${e(w.ipaUK)}</p>
-         <p>${e(w.scene)}</p><div class="actions">
+         <p>${e(afterAnswerMemory(w).action)}</p><div class="actions">
          ${englishAudio(w)}${sourceButton(w)}</div>
          <div class="actions review-schedule">${action('rate-again','Chưa nhớ')}${action('rate-known',icon('check')+' Đã nhớ','primary')}</div>` :
         `<p>Nhắm mắt, nhớ lại cảnh ở mốc này và đọc từ tiếng Anh. Từ đó nghĩa là gì?</p>
@@ -385,7 +387,7 @@
       }).join('')}</div>
       ${answered ? `<div role="status" class="${q.correct===answers[index]?'success':'error'}">
         <strong>${q.correct===answers[index]?'Chính xác!':'Đáp án đúng:'} ${e(q.target.word)} · ${e(q.target.meaning)}</strong>
-        <p>${e(q.target.scene)}</p></div>
+        <p>${e(afterAnswerMemory(q.target).action)}</p></div>
         <div class="actions">${action('next-question', (index+1===n?'Xem kết quả':'Câu tiếp')+icon('next'),'primary')}${sourceButton(q.target)}</div>` : ''}
       </section>`;
   }
