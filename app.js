@@ -373,7 +373,8 @@
       const g = gallery.find(x=>x.id===id);
       if (!g) return notFound();
       return `<div class="split pagination">${link('gallery',icon('prev')+' Bộ tranh gốc','small ghost')}
-        ${link('learn/'+g.id,'Học bản đã chỉnh '+icon('next'),'small primary')}</div>${notice}
+        ${link('loci/'+g.id,icon('play')+' Xem LOCI động','small primary')}
+       ${link('learn/'+g.id,'Học bản đã chỉnh','small ghost')}</div>${notice}
         <section class="gallery-detail panel">
           <img src="${e(g.image)}" alt="${e(g.alt)}" width="${g.width}" height="${g.height}">
           <div><p class="eyebrow">Mốc ${g.id} · ${e(g.locus)}</p>
@@ -443,7 +444,8 @@
     const following = next ? link('gallery/'+next.id,'Tiếp '+icon('next'),'primary') : link(galleryHref(page),'Danh sách '+icon('next'),'primary');
     return `<div class="split pagination">
       ${link(galleryHref(page),icon('prev')+' Trang '+two(page),'small ghost')}
-      ${link('learn/'+w.id,'Mở thẻ học '+icon('next'),'small primary')}
+      ${link('loci/'+w.id,icon('play')+' Xem LOCI động','small primary')}
+       ${link('learn/'+w.id,'Mở thẻ học','small ghost')}
       </div><p class="notice">Tranh minh họa mới · Mốc ${w.id}. Mẹo gợi âm không thay thế phiên âm và audio từ điển.</p>
       <section class="gallery-detail panel">
         <img decoding="async" src="${e(g.image)}" alt="${e(g.alt)}" width="640" height="640">
@@ -466,11 +468,14 @@
     return newById.has(sub) ? illustratedDetail(newById.get(sub)) : originalGallery(sub);
   }
 
+  let loci;
   function paint(focus) {
     stopSound();
+    if(view!=='loci') loci?.reset();
     if ($('#toast')) { $('#toast').hidden = true; $('#toast').textContent=''; }
     switch (view) {
       case 'home': home(); break;
+      case 'loci': if(loci) loci.show(sub); else app.innerHTML = notFound(); break;
       case 'words': list(); break;
       case 'learn': app.innerHTML = learn(byId.get(sub)); break;
       case 'review': app.innerHTML = reviewScreen(); break;
@@ -489,11 +494,13 @@
     const [part, value='', ...rest] = (location.hash.slice(1) || 'home').split('/');
     const isGalleryPage = part==='gallery' && value==='page' && rest.length===1 &&
       /^\d{1,2}$/.test(rest[0]) && Number(rest[0])>=1 && Number(rest[0])<=galleryPageCount;
-    const supported = isGalleryPage || (!rest.length && (!value || (part==='words' && value==='saved') ||
+    const isLociPage = part==='loci' && value==='page' && rest.length===1 && window.VocaMotion?.pageOkay(rest[0]);
+    const supported = isGalleryPage || isLociPage || (!rest.length && (!value || (part==='words' && value==='saved') ||
+      (part==='loci' && window.VocaMotion?.allowed(value)) ||
       (part==='learn' && byId.has(value)) ||
       (part==='gallery' && (gallery.some(g=>g.id===value) || newById.has(value)))));
     view = supported ? part : 'invalid';
-    sub = isGalleryPage ? value + '/' + rest[0] : value;
+    sub = isGalleryPage || isLociPage ? value + '/' + rest[0] : value;
     refresh();
     if (view !== 'learn' || previous !== 'learn') hidden = false;
     if (view !== 'review') review = null;
@@ -510,7 +517,7 @@
       if (selected) el.setAttribute('aria-current','page');
       else el.removeAttribute('aria-current');
     });
-    const names = {home:'Khóa học',learn:'Thẻ học',words:'Từ vựng',quiz:'Trắc nghiệm',review:'Ôn tập',gallery:'Thư viện tranh',toeic3000:'TOEIC 3000'};
+    const names = {home:'Khóa học',loci:'LOCI động',learn:'Thẻ học',words:'Từ vựng',quiz:'Trắc nghiệm',review:'Ôn tập',gallery:'Thư viện tranh',toeic3000:'TOEIC 3000'};
     document.title = (names[view] || 'Không tìm thấy') + ' · Voca';
     paint(Boolean(event));
   }
@@ -629,6 +636,8 @@
     if (view==='words') fillResults();
     if (view==='review'&&!review) paint(false);
   });
+  loci = window.VocaMotion?.create({app, words, gallery:[...gallery,...illustrated],
+    e, icon, link, noMatch:()=>{app.innerHTML=notFound();}, pronounce, stopSound, fold:C.fold});
   window.addEventListener('hashchange',route);
   window.addEventListener('pagehide',stopSound);
   document.addEventListener('visibilitychange',() => { if (document.hidden) stopSound(); });

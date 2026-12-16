@@ -15,6 +15,8 @@ Bộ TOEIC 600 giữ 600 mã thẻ, chia 60 nhóm. TOEIC 3000 là mục chờ d�
 
 Dùng **thẻ v2** để học. Móc gần âm tiếng Việt chỉ là liên tưởng, không thay IPA hoặc giọng mẫu. Đường dẫn từ điển cần Internet: chọn đúng từ loại và nghĩa khi nghe. Giọng tổng hợp, nếu trình duyệt có hỗ trợ, phụ thuộc thiết bị và không phải bản thu của từ điển.
 
+**LOCI động**: mở `#loci`, hoặc mở thẳng một mốc như `#loci/363`. Mỗi từ có một đường nhớ gồm **mốc → hành động → nghĩa**, hoạt cảnh tự phát khi bạn chọn *Phát động tác* (trang không tự phát), và gợi âm tiếng Việt tách riêng IPA cùng mẫu nghe. Gợi âm chỉ là mẹo nhớ; chẳng hạn mít giúp liên tưởng *meet*, nhưng không thay mẫu đọc /miːt/. Nếu máy bật giảm chuyển động, có thể xem hai tư thế tĩnh. Chọn *Tự nhớ* để ẩn chữ, đáp án và hình. Tranh trong thư viện, PDF/ZIP gốc và dữ liệu tiến độ không đổi. Bản web chỉ tải tệp cue theo nhóm cần xem (20 mốc), và tải diễn viên ảnh rời khi bạn chủ động phát hoạt cảnh.
+
 **Mười tranh gốc** và tài liệu PDF giữ lại tuyến ghi nhớ ban đầu. Một số cảnh và câu gợi nhớ của tuyến này khác bản v2. Hãy xem riêng như tư liệu gốc, không ghép hình cũ với cách đọc mới một cách máy móc. Thư viện có 600 tranh: 10 tranh gốc và 590 minh họa bổ sung từ mốc 011 đến 600 theo nội dung thẻ v2. Trang chỉ hiển thị và tải hình cho nhóm đang xem. Mỗi trang có 10 tranh; PDF và ZIP gốc vẫn chỉ chứa mốc 001–010.
 
 ### Tiến độ nằm ở đâu?
@@ -42,6 +44,7 @@ Không dùng từ tiếng Anh làm khóa riêng. Có 595 cách viết cho 600 th
 - Từ loại do người biên soạn bổ sung theo nghĩa của từng mốc; nhóm 02–60 dùng tuyến gợi ý. Bảng CSV được kiểm tra bằng SHA-256; giữ nguyên cả mã hóa và dấu xuống dòng. Khi cần chỉnh từ loại hoặc địa điểm, cập nhật `tools/word-classes.txt` hoặc `tools/routes.txt` và chạy `python tools/import-toeic600.py`. Lệnh không có `--check` sẽ **ghi lại hai tệp** `data/toeic600.js` và `data/toeic600.json`.
 - Chạy `node tools/test-voca.cjs` (Node.js 22) để kiểm tra bộ lọc, cách lưu tiến độ, lịch ôn và cách tạo câu hỏi theo hai chiều. Không cần npm.
 - Chạy `python tools/check-gallery.py` để kiểm tra ID 011–600, ảnh SVG tự chứa và mô tả thay thế.
+- Chạy `python tools/check-loci.py` để xác minh đủ 600 mốc, cue được chia nhóm và mã SVG tĩnh tự chứa.
 - Kiểm tra nhanh sau mỗi lần cập nhật: mở thẳng `#learn/103`, tải lại trang và so sánh với `#learn/104`; xem bộ 10 tranh gốc; lưu một thẻ và làm trọn một bài trắc nghiệm trên điện thoại.
 
 ## Xem trước và đóng gói

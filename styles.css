@@ -487,3 +487,163 @@ details p {line-height:1.8}
   .gallery-pager select {font-size:.76rem; padding-inline:6px 20px;}
 }
 @media print { .gallery-pager {display:none!important;} }
+
+/* Ký ức động · one poster and one active stage, never animated thumbnail grids. */
+.loci-view,.loci-detail {--stage:#e6efe6; --shadow:#c9d9d0; --cue:#fff1d7; --cue-ink:#654221}
+.loci-view .page-head {margin-bottom:22px}
+.loci-view .page-head p,.loci-detail .page-head p {max-width:63ch; text-wrap:pretty}
+.loci-filters {padding:12px; background:#fff; border:1px solid var(--line); border-radius:14px}
+.loci-filters .search input {background:var(--paper)}
+.loci-grid {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; margin-block:14px 18px}
+.loci-card {display:grid; grid-template-rows:auto 1fr; background:#fff; border:1px solid var(--line); border-radius:16px; min-width:0; overflow:hidden}
+.loci-card img {display:block; width:100%; aspect-ratio:1; object-fit:contain; background:var(--stage)}
+.loci-card > div {padding:12px 14px 15px}
+.loci-card h3 {margin:3px 0 4px; overflow-wrap:anywhere}
+.loci-card .eyebrow,.loci-card p,.loci-card .muted {font-size:.8125rem}
+.loci-card p {color:var(--muted)}
+.loci-view .pagination {margin-top:14px}
+.loci-layout {display:grid; align-items:start; grid-template-columns:minmax(0,1.03fr) minmax(0,1fr); gap:24px}
+.loci-layout > * {min-width:0}
+.loci-figure {margin:0}
+.loci-figure.panel {padding:12px}
+.loci-stage {position:relative; display:block; width:100%; isolation:isolate; overflow:hidden; background:var(--stage); border-radius:13px; color:var(--ink)}
+.loci-stage img,.loci-stage canvas,.loci-stage svg {width:100%; height:auto; object-fit:contain; display:block}
+.loci-stage canvas {aspect-ratio:1; touch-action:manipulation}
+.loci-figure figcaption {padding:9px 6px 2px; color:var(--muted); font-size:.875rem}
+.loci-controls {padding:9px 4px 2px; gap:7px; align-items:center}
+.loci-controls .btn {min-height:44px}
+.loci-figure progress {margin:8px 4px 4px; width:calc(100% - 8px)}
+.loci-notes.panel {padding:clamp(18px,3vw,34px)}
+.loci-notes h1 {font:500 clamp(2.5rem,4.8vw,4.1rem)/1.05 var(--display); margin:8px 0 10px; letter-spacing:-.045em}
+.loci-notes h2 {font-size:1.14rem}
+.loci-notes .pron {margin-block:6px 10px}
+.loci-notes > p + p {margin-top:7px}
+.loci-notes > .actions {margin-top:14px; gap:7px}
+.loci-recipe {display:grid; gap:10px; margin-top:19px; padding:0; list-style:none; counter-reset:loci}
+.loci-step {counter-increment:loci; position:relative; padding:11px 13px 11px 45px; color:var(--ink); background:#f2f6f0; border:1px solid #e0e9de; border-radius:12px}
+.loci-step::before {content:counter(loci); position:absolute; top:12px; left:12px; display:grid; place-items:center; width:23px; height:23px; border-radius:50%; font-size:.75rem; font-weight:700; color:#fff; background:var(--green)}
+.loci-step > :first-child {font-weight:600}
+.loci-step p {font-size:.9rem; margin-top:3px}
+.loci-step:last-child {background:#ebf6ed}
+.loci-cue,.loci-sound {padding:13px 15px; color:var(--cue-ink); background:var(--cue); border:1px solid #f0dfbe; border-radius:12px; font-size:.875rem; margin-top:14px}
+.loci-cue strong,.loci-sound strong {font-weight:700}
+.loci-recall {padding:20px; text-align:center; background:var(--tint); border:1px solid #cfdfd3; border-radius:12px}
+.loci-breadcrumb {display:flex; flex-wrap:wrap; gap:7px; align-items:center; color:var(--muted); font-size:.8125rem}
+.loci-progress,.loci-status {color:var(--muted); min-height:1.5em; font-size:.84375rem}
+@media (hover:hover) {
+  .loci-card:hover {border-color:#669888; background:#eef7ee}
+  .loci-card:hover h3 {text-decoration:underline; text-underline-offset:4px}
+}
+@media (max-width:1040px) {
+  .loci-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nav a {padding-inline:8px}
+}
+@media (max-width:800px) {
+  .loci-grid {grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+  .loci-layout {gap:12px}
+}
+@media (max-width:680px) {
+  .loci-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .loci-layout {grid-template-columns:minmax(0,1fr)}
+  #app .loci-figure.panel {padding:8px}
+  .loci-card > div {padding:10px}
+  .loci-figure figcaption {font-size:.8125rem; padding-inline:4px}
+  .loci-controls .btn {padding-inline:9px}
+  .loci-step {padding-right:10px}
+}
+@media (max-width:359px) {
+  .nav a {padding-inline:0; font-size:.625rem; gap:3px}
+  .nav .icon {width:18px; height:18px}
+  .loci-controls {gap:6px; padding-inline:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .loci-stage *, .loci-stage {animation:none!important; transition:none!important}
+}
+@media print {
+  .loci-layout {grid-template-columns:1fr 1fr}
+  .loci-filters,.loci-controls {display:none!important}
+}
+
+/* Overlay uses a single active, square stage; animated layers never take keyboard focus. */
+.loci-stage {aspect-ratio:1}
+.loci-stage .loci-backdrop {width:100%; height:100%; object-fit:contain}
+.loci-canvas {position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.loci-token,.loci-effect {position:absolute; pointer-events:none}
+.loci-token {width:22%; max-width:140px; aspect-ratio:1; transform:translate(-50%,-50%)}
+.loci-stage .loci-token svg,.loci-stage .loci-token img {width:100%; height:100%; object-fit:contain}
+.loci-motion-rail {position:absolute; z-index:0; inset:auto 0 0; pointer-events:none}
+.loci-stage > .loci-canvas {z-index:1}
+.loci-phonetics {display:grid; gap:8px; margin-top:13px; color:var(--muted)}
+.loci-phonetics > :is(.loci-sound,.loci-cue) {margin-top:0}
+.loci-recipe + .actions,.loci-phonetics + .actions {margin-top:12px}
+.loci-detail > .loci-nav {margin-block:17px 12px}
+.loci-recall.panel {padding:21px}
+.loci-recall .actions {justify-content:center; margin-top:12px}
+.loci-nav .actions {gap:6px}
+.loci-figure:has(.loci-canvas:focus-visible) {outline:2px solid var(--green); outline-offset:3px}
+@media (forced-colors:active) {
+  .loci-step::before {forced-color-adjust:none}
+  .loci-card:focus-visible {outline:3px solid LinkText}
+}
+
+.loci-stage svg.loci-effect {width:19%; max-width:112px; aspect-ratio:1; height:auto; transform:translate(-50%,-50%); z-index:0}
+.loci-token {z-index:1}
+.loci-token.loci-ghost {opacity:.32; z-index:0}
+.loci-sprite {width:100%; height:100%; transform-origin:50% 50%}
+.loci-motion-rail {inset:auto 8px 8px auto; max-width:calc(100% - 16px); padding:5px 9px; border-radius:99px; background:#153a36; color:#fff; font-size:.75rem; z-index:2}
+.loci-figure .loci-status {margin:4px 5px 0}
+.loci-figure .loci-status:empty {display:none}
+.loci-sound .actions {margin-top:8px}
+.loci-view .loci-filters > label:not(.search) {min-width:0}
+.loci-view .loci-filters select {margin-top:0}
+@media (max-width:680px) {
+  .loci-view .loci-filters {grid-template-columns:1fr}
+  .loci-view .loci-filters select {font-size:.875rem}
+}
+
+/* Keep the authored poster unchanged at rest. During a reenactment, only the
+   actual foreground actors should read as active (not their duplicate art). */
+.loci-stage:not([data-state=idle]) .loci-backdrop {
+  opacity:.28;
+  filter:saturate(.47) blur(1.2px);
+}
+.loci-stage[data-word="363"]:not([data-state=idle]) .loci-backdrop {opacity:.14; filter:saturate(.35) blur(1.6px)}
+.loci-stage[data-word="258"]:not([data-state=idle]) .loci-backdrop {opacity:.32}
+.loci-stage:not([data-state=idle]) .loci-sprite {filter:drop-shadow(0 2px 3px #18332a42)}
+.loci-stage:not([data-state=idle]) .loci-token.loci-ghost {opacity:.41}
+.loci-stage:not([data-state=idle]) .loci-motion-rail {bottom:9px; right:9px}
+.loci-sound {background:#f3f7f2; border-color:#dce6dc; color:var(--ink)}
+.loci-cue p:first-of-type {margin-top:3px}
+.loci-head-cue,.loci-quick-cue,.loci-headline {width:100%}
+.loci-quick-cue,.loci-head-cue {background:#fff4df; color:#664922; padding:7px 11px; border-radius:10px; font-size:.84375rem}
+
+.loci-detail > .page-head {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start}
+.loci-detail .loci-topcue {
+  flex-basis:100%; width:100%; margin:0; padding:6px 10px;
+  border-radius:8px; color:#664922; background:#fff1d7;
+  font-size:.84375rem; line-height:1.45;
+}
+@media (max-width:520px) {
+  .loci-detail .loci-breadcrumb {column-gap:5px; row-gap:4px}
+  .loci-detail .loci-breadcrumb .btn {padding-inline:4px}
+  .loci-detail .loci-breadcrumb .eyebrow {font-size:.73rem}
+  .loci-detail .loci-topcue {font-size:.8125rem}
+}
+
+/* Only two freshly derived playback plates; canonical posters remain byte-for-byte. */
+.loci-stage .loci-play-bg {position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:0;}
+.loci-stage .loci-token,.loci-stage .loci-effect {z-index:2;}
+.loci-stage:has(.loci-play-bg) .loci-motion-rail {z-index:3;}
+
+/* Bring Play into the initial narrow-phone viewport. The poster and figure
+   caption remain in DOM order for reading and desktop layouts are unchanged. */
+@media screen and (max-width:520px) {
+  .loci-figure {display:grid; grid-template-columns:minmax(0,1fr)}
+  .loci-figure .loci-controls {grid-row:1; padding:0 0 8px}
+}
+
+/* Make the payment visibly settle in front of the fee-board tray. */
+.loci-stage svg.loci-fee-coin {z-index:5;}
+
+/* Gated outcome prop sits above the actors, without touching the poster. */
+.loci-stage .loci-result {z-index:4;}
