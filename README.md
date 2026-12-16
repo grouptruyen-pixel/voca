@@ -15,7 +15,7 @@ Bộ TOEIC 600 giữ 600 mã thẻ, chia 60 nhóm. TOEIC 3000 là mục chờ d�
 
 Dùng **thẻ v2** để học. Móc gần âm tiếng Việt chỉ là liên tưởng, không thay IPA hoặc giọng mẫu. Đường dẫn từ điển cần Internet: chọn đúng từ loại và nghĩa khi nghe. Giọng tổng hợp, nếu trình duyệt có hỗ trợ, phụ thuộc thiết bị và không phải bản thu của từ điển.
 
-**LOCI động**: mở `#loci`, hoặc mở thẳng một mốc như `#loci/363`. Mỗi từ có một đường nhớ gồm **mốc → hành động → nghĩa**, hoạt cảnh tự phát khi bạn chọn *Phát động tác* (trang không tự phát), và gợi âm tiếng Việt tách riêng IPA cùng mẫu nghe. Gợi âm chỉ là mẹo nhớ; chẳng hạn mít giúp liên tưởng *meet*, nhưng không thay mẫu đọc /miːt/. Nếu máy bật giảm chuyển động, có thể xem hai tư thế tĩnh. Chọn *Tự nhớ* để ẩn chữ, đáp án và hình. Tranh trong thư viện, PDF/ZIP gốc và dữ liệu tiến độ không đổi. Bản web chỉ tải tệp cue theo nhóm cần xem (20 mốc), và tải diễn viên ảnh rời khi bạn chủ động phát hoạt cảnh.
+**LOCI động**: mở `#loci` hoặc một mốc như `#loci/363`. Các chi tiết trong chính tranh gốc tự chuyển động khi mở mốc. **Dừng** giữ nguyên tư thế và **Tiếp tục** chạy từ đó. Nếu thiết bị bật giảm chuyển động, tranh mặc định đứng yên. Mỗi thẻ có mốc → hành động → nghĩa và mẹo gợi âm tiếng Việt riêng với IPA/mẫu nghe. Ví dụ, *mít* giúp liên tưởng *meet* (/miːt/), nhưng không thay cách đọc tiếng Anh. Chọn **Tự nhớ** để ẩn tranh, từ, đáp án và phần nghe. Dữ liệu học tập, thư viện tranh tĩnh và PDF/ZIP gốc không đổi.
 
 **Mười tranh gốc** và tài liệu PDF giữ lại tuyến ghi nhớ ban đầu. Một số cảnh và câu gợi nhớ của tuyến này khác bản v2. Hãy xem riêng như tư liệu gốc, không ghép hình cũ với cách đọc mới một cách máy móc. Thư viện có 600 tranh: 10 tranh gốc và 590 minh họa bổ sung từ mốc 011 đến 600 theo nội dung thẻ v2. Trang chỉ hiển thị và tải hình cho nhóm đang xem. Mỗi trang có 10 tranh; PDF và ZIP gốc vẫn chỉ chứa mốc 001–010.
 
@@ -53,3 +53,11 @@ Không dùng từ tiếng Anh làm khóa riêng. Có 595 cách viết cho 600 th
 - Chạy `python tools/export_standalone.py` để kiểm tra dữ liệu, tranh, tệp gốc và các đường dẫn có thể đóng gói. Yêu cầu Python 3.10 trở lên; không cần thư viện bổ sung.
 - Chạy `python tools/export_standalone.py Voca.html` để tạo **một tệp học ngoại tuyến**. Chọn tên tệp chưa tồn tại. Bản này có nội dung bài học và 600 tranh; các nút tải PDF và ZIP gốc chỉ có ở bản đầy đủ. Tệp đơn không cần đặt cạnh tệp nguồn.
 - Trước khi đưa lên một kho công khai, kiểm tra quyền chia sẻ của cả tệp đính kèm và bảng nguồn. Bản phát hành cục bộ không tự đưa nội dung hay lịch sử học lên mạng.
+
+### LOCI động trên tranh gốc
+
+Mở một mốc ở `#loci/NNN` để xem các chi tiết trong chính tranh gốc chuyển động lặp tự động. Dùng **Dừng** giữ nguyên khung hình và **Tiếp tục** chạy từ cùng vị trí. Thiết bị có cài đặt giảm chuyển động mặc định xem tranh tĩnh. Danh sách, thẻ cũ và thư viện vẫn là tranh tĩnh; không tự phát âm thanh.
+
+Trang đọc từng khối dữ liệu thời gian và đúng một cảnh SVG khi mở mốc. 590 cảnh SVG giữ phần nét/màu/lớp từ nguồn gốc; 10 cảnh raster dùng lại pixel gốc và chỉ khôi phục vùng bị lộ sau khi tách chi tiết. Files nguồn trong `assets/original/` và `assets/illustrated/` không bị thay thế.
+
+Kiểm tra bản dựng bằng `python tools/check-native.py`. Để xem ứng dụng nhiều tệp, chạy một máy chủ tĩnh trên HTTP; nếu cần mở trực tiếp bằng file, xuất một tệp bằng `python tools/export_standalone.py Voca-LOCI.html`.

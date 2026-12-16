@@ -373,7 +373,7 @@
       const g = gallery.find(x=>x.id===id);
       if (!g) return notFound();
       return `<div class="split pagination">${link('gallery',icon('prev')+' Bộ tranh gốc','small ghost')}
-        ${link('loci/'+g.id,icon('play')+' Xem LOCI động','small primary')}
+        ${link('loci/'+g.id,icon('motion')+' Xem LOCI động','small primary')}
        ${link('learn/'+g.id,'Học bản đã chỉnh','small ghost')}</div>${notice}
         <section class="gallery-detail panel">
           <img src="${e(g.image)}" alt="${e(g.alt)}" width="${g.width}" height="${g.height}">
@@ -444,7 +444,7 @@
     const following = next ? link('gallery/'+next.id,'Tiếp '+icon('next'),'primary') : link(galleryHref(page),'Danh sách '+icon('next'),'primary');
     return `<div class="split pagination">
       ${link(galleryHref(page),icon('prev')+' Trang '+two(page),'small ghost')}
-      ${link('loci/'+w.id,icon('play')+' Xem LOCI động','small primary')}
+      ${link('loci/'+w.id,icon('motion')+' Xem LOCI động','small primary')}
        ${link('learn/'+w.id,'Mở thẻ học','small ghost')}
       </div><p class="notice">Tranh minh họa mới · Mốc ${w.id}. Mẹo gợi âm không thay thế phiên âm và audio từ điển.</p>
       <section class="gallery-detail panel">

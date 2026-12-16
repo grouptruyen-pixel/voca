@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = {
     "data/toeic600.js", "data/original-gallery.js", "data/original-guide.js",
     "data/illustrated-gallery.js", "voca-core.js", "app.js",
-    "data/loci-index.js", "loci-icons.js", "loci-motion.js",
+    "data/loci-index.js", "loci-native.js", "loci-motion.js",
 }
 SCRIPT_RE = re.compile(r"""<script\b[^>]*?\bsrc=(["'])(?:\./)?([^"']+)\1[^>]*>\s*</script>""", re.I)
 STYLE_RE = re.compile(r"""<link\b[^>]*?\bhref=(["'])(?:\./)?styles\.css\1[^>]*>""", re.I)
@@ -53,7 +53,8 @@ def validate() -> None:
 
 def build() -> str:
     validate()
-    chapters, mark_files = runpy.run_path(str(ROOT / "tools/check-loci.py"))["check"]()
+    chapters, _ = runpy.run_path(str(ROOT / "tools/check-loci.py"))["check"]()
+    motion, art = runpy.run_path(str(ROOT / "tools/check-native.py"))["check"]()
     html = read("index.html")
     css = FONT_RE.sub(lambda m: 'url("' + inline(m[2], "font/woff2") + '")', read("styles.css"))
     notices = sorted((ROOT / "assets" / "fonts").glob("*-OFL.txt"))
@@ -102,8 +103,8 @@ for (const picture of window.VOCA_GALLERY) {
         elif rel == "data/loci-index.js":
             body = read(rel)
             body += "window.VOCA_LOCI_PACK=" + json.dumps(chapters, ensure_ascii=False, separators=(",", ":")) + ";"
-            marks = {path: inline(path, "image/svg+xml") for path in mark_files}
-            body += "\nwindow.VOCA_LOCI_MARKS=" + json.dumps(marks, ensure_ascii=False, separators=(",", ":")) + ";"
+            body += "\nwindow.VOCA_NATIVE_ROWS=" + json.dumps(motion, ensure_ascii=False, separators=(",", ":")) + ";"
+            body += "\nwindow.VOCA_NATIVE_ART=" + json.dumps(art, ensure_ascii=False, separators=(",", ":")) + ";"
         else:
             body = read(rel)
         code.append(re.sub(r"</script", lambda _: r"<\/script", body, flags=re.I))
@@ -113,9 +114,9 @@ for (const picture of window.VOCA_GALLERY) {
     html = html.replace("</body>", payload + "\n</body>")
     if "assets/fonts/" in css or "data:font/woff2;" not in css:
         raise ValueError("Check font URLs")
-    if html.count("data:image/webp;base64,") != 10 or PICTURE_RE.search(html):
+    if html.count("data:image/webp;base64,") < 10 or PICTURE_RE.search(html):
         raise ValueError("Check picture references")
-    if html.count("data:image/svg+xml;base64,") != 590 + len(mark_files) or "assets/illustrated/" in html:
+    if html.count("data:image/svg+xml;base64,") != 590 or "assets/illustrated/" in html:
         raise ValueError("Check supplemental picture references")
     return html
 
